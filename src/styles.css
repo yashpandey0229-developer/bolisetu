@@ -46,39 +46,46 @@ input:focus-visible {
   gap: 14px;
 }
 
-/* Header */
+/* Modern Photo Hero Header */
 .top-bar {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
-  background: var(--bg-card);
-  border: 2px solid var(--border-strong);
-  border-radius: 18px;
+  padding: 16px 15px;
+  background:
+    linear-gradient(125deg, rgba(7, 11, 20, 0.92) 0%, rgba(12, 20, 38, 0.78) 60%, rgba(7, 11, 20, 0.88) 100%),
+    url('/images/hero-transit.jpg') center/cover no-repeat;
+  border: 1.5px solid rgba(255, 183, 3, 0.35);
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+  z-index: 1;
 }
 
 .brand-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   background: linear-gradient(135deg, var(--accent-amber), #fb8500);
   color: #070b14;
   display: grid;
   place-items: center;
   font-weight: 800;
   flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(255, 183, 3, 0.35);
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.28rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   display: flex;
@@ -93,29 +100,31 @@ input:focus-visible {
 }
 
 .brand-sub {
-  margin: 0;
+  margin: 2px 0 0;
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  color: #e2e8f0;
 }
 
 .status-pills {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 5px;
+  z-index: 1;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 9px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
   border: 1.5px solid transparent;
   cursor: pointer;
-  background: var(--bg-elevated);
+  background: rgba(16, 23, 38, 0.82);
+  backdrop-filter: blur(8px);
   color: var(--text-primary);
 }
 
@@ -917,28 +926,74 @@ input:focus-visible {
 .mode-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
 }
 
 .mode-tab-btn {
-  padding: 11px 10px;
-  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  padding: 12px;
+  min-height: 76px;
+  border-radius: 18px;
   border: 2px solid var(--border-strong);
   background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-size: 0.94rem;
   font-weight: 800;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mode-tab-btn:active {
+  transform: scale(0.98);
+}
+
+.mode-tab-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+}
+
+.mode-tab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mode-tab-title {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
+  gap: 5px;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.mode-tab-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .mode-tab-btn.active {
-  background: linear-gradient(135deg, var(--accent-amber), #f59e0b);
-  color: #070b14;
-  border-color: #fde047;
+  background: linear-gradient(135deg, rgba(255, 183, 3, 0.22), rgba(245, 158, 11, 0.12));
+  color: #ffffff;
+  border-color: var(--accent-amber);
+  box-shadow: 0 8px 22px rgba(255, 183, 3, 0.18);
+}
+
+.mode-tab-btn.active .mode-tab-title {
+  color: #fde047;
+}
+
+.mode-tab-btn.active .mode-tab-sub {
+  color: #fef3c7;
 }
 
 .translator-wrap {

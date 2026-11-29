@@ -109,7 +109,7 @@ export default function App() {
   const [autoPilot, setAutoPilot] = useState(false);
   const [flashProgress, setFlashProgress] = useState(false);
   const [hapticNotice, setHapticNotice] = useState<string | null>(null);
-  const [simOpen, setSimOpen] = useState(true);
+  const [simOpen, setSimOpen] = useState(false);
   const [manualText, setManualText] = useState('');
 
   const recognizerRef = useRef<VoiceRecognizer | null>(null);
@@ -688,7 +688,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Primary Mode Switcher: Stop Alert vs Two-Way Voice Translator */}
+      {/* Primary Visual Mode Switcher: Stop Alert vs Two-Way Voice Translator */}
       <nav className="mode-tabs" aria-label="App modes">
         <button
           type="button"
@@ -699,7 +699,17 @@ export default function App() {
             setAppMode('alert');
           }}
         >
-          <BellRing size={17} /> Stop Alert
+          <img
+            src="/images/transit-card.jpg"
+            alt=""
+            className="mode-tab-thumb"
+          />
+          <span className="mode-tab-copy">
+            <span className="mode-tab-title">
+              <BellRing size={15} /> Stop Alert
+            </span>
+            <span className="mode-tab-sub">Wake me at my stop</span>
+          </span>
         </button>
         <button
           type="button"
@@ -710,7 +720,17 @@ export default function App() {
             setAppMode('translate');
           }}
         >
-          <Languages size={17} /> Voice Translator
+          <img
+            src="/images/translator-card.jpg"
+            alt=""
+            className="mode-tab-thumb"
+          />
+          <span className="mode-tab-copy">
+            <span className="mode-tab-title">
+              <Languages size={15} /> Translator
+            </span>
+            <span className="mode-tab-sub">Talk in local language</span>
+          </span>
         </button>
       </nav>
 

@@ -1,19 +1,27 @@
-# BoliSetu (`बोलीसेतु`) — Voice-First Transit Stop-Alert Companion
+# BoliSetu (`बोलीसेतु`) — Voice-First Transit Stop-Alert & Local Talk Companion
 
-BoliSetu is a hands-free, voice-first mobile web app built for public transit commuters in India (local trains, city buses, metro corridors, and shared autos). Commuters speak their destination naturally in Indian English, Hindi, Hinglish, or Marathi—and BoliSetu tracks the journey and wakes them up with voice alerts, continuous audio chimes, and haptic vibration patterns before and upon arrival.
+**Live App (HTTPS):** https://bolisetu.vercel.app  
+**GitHub Repository:** https://github.com/yashpandey0229-developer/bolisetu
 
-## Key Features Implemented
+BoliSetu is a hands-free, voice-first mobile web app (PWA) built for public transit commuters and travelers in India and abroad. Commuters speak their destination naturally in **Indian English, Hindi, Hinglish, or Marathi**—and BoliSetu plots the journey on a **real OpenStreetMap**, tracks live GPS (or offline cell-tower/route-timing fallback), wakes them with chimes, voice alerts, and haptic vibration before arrival, and includes a **16-language Two-Way Voice Translator** to speak directly with local drivers and conductors.
 
-- **Hands-Free Voice-First Flow**:
+## Key Features
+
+- **Hands-Free Voice-First Stop Alerts**:
   - **Set Destination**: Supports Indian English (*"Notify me when we reach Dadar Station"*), Hinglish (*"Mujhe MG Road station utarna hai"*, *"Bhaiya Dadar aane pe bata dena"*, *"Agle bus stop pe bata dena"*), Hindi, and Marathi (*"Dadar la utraycha ahe, sangshil ka?"*).
-  - **Ambiguity Resolution**: Speaking *"Dadar"* triggers spoken disambiguation (*"Did you mean Dadar Central or Dadar Western? Speak 1 for Central, 2 for Western"*).
-  - **In-Transit Status Check**: Asking *"Where are we now?"* or *"Abhi kahan pahunche hain?"* announces the approaching stop and remaining stop count while flashing the high-contrast progress bar.
-  - **Pre-Arrival & Wake-Up Arrival Alerts**: Warns 2 stops before, 1 stop before, and triggers a continuous chime + spoken wake-up alert + haptic vibration (`navigator.vibrate`) upon arrival.
-- **Background Noise Filtering & GPS Attenuation Resilience**:
-  - **Web Audio DSP Pipeline**: High-pass filter (130 Hz) to cut diesel bus engine rumble + low-pass filter (3.8 kHz) to attenuate traffic horns + dynamic compressor.
-  - **Zero-Key Offline-Ready NLU**: Custom phonetic Indian-accent & code-switching NLU parser (`server/nlu/parser.ts`) runs locally with zero required API keys (`GEMINI_API_KEY` is strictly optional).
-  - **GPS Dropout Mitigation**: Automatic fallback badge and route-timing dead-reckoning when GPS attenuates inside crowded metal buses or tunnels.
-- **High-Contrast Accessible UI**: Massive single mic button, WCAG AAA dark/amber contrast, Devanagari + Latin typography, and audio cues on every tap.
+  - **Smart Ambiguity Resolution**: Speaking *"Dadar"* triggers spoken disambiguation (*"Did you mean Dadar Central or Dadar Western? Speak 1 for Central, 2 for Western"*).
+  - **In-Transit Status Check**: Asking *"Where are we now?"* or *"Abhi kahan pahunche hain?"* announces the approaching stop or live GPS distance while flashing the high-contrast progress bar.
+  - **Pre-Arrival & Wake-Up Arrival Alarm**: Warns 2 stops / 1.5 km before arrival, then triggers a continuous audio chime, spoken *"Wake up! Next stop is ... Prepare to alight."*, and haptic vibration (`navigator.vibrate`)—dismissible by tap or voice (*"Stop"* / *"Band karo"*).
+- **Real Interactive Maps & Anywhere-in-India Search**:
+  - Powered by **Leaflet + OpenStreetMap** and **Nominatim India geocoding** (`GET /api/places/search`), so commuters in any Indian city can speak or search any bus stop, railway station, metro, or landmark—not just preset demo routes.
+  - Includes 5 curated multi-stop routes (Mumbai Central Local, Mumbai Western Local, BEST Bus 37, Bengaluru BMTC/Metro MG Road, Mumbai Metro Line 1) for instant simulation.
+- **Two-Way Voice Translator (16 Indian & Global Languages)**:
+  - Speak in your language (e.g., English or Hindi) and BoliSetu displays large high-contrast local script + pronunciation and speaks aloud in **Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati, Japanese, French, Spanish, German, Arabic, Korean, Thai, or Portuguese**—with one-tap `⇄` swap for the driver or local to reply.
+  - Built-in **offline transit phrasebook** fallback guarantees essential commuter phrases work even without connectivity.
+- **Mobile Resilience & Edge-Case Protection**:
+  - **Mobile Browser Mic & TTS Fixes**: Synchronous mobile audio unlocking, non-blocking `SpeechRecognition` (avoids Android hardware mic contention), and regional voice-pack fallbacks.
+  - **GPS Tunnel / Metal-Bus Attenuation**: Seamless fallback indicator to cached cell-tower IDs & route stop-timing dead-reckoning.
+  - **Zero Required Secret Keys**: Custom phonetic Hinglish/Hindi/Marathi NLU runs 100% locally (`GEMINI_API_KEY` is strictly optional).
 
 ## Quick Start (Docker — One Command)
 
@@ -24,39 +32,32 @@ docker compose up --build
 Then open **http://localhost:3000** in your browser.  
 No `.env` file or API keys are required.
 
-## Live Cloud Deployment (HTTPS for Mobile Mic & GPS)
+## Live Cloud Deployment
 
-Mobile browsers require `https://` for live Microphone (`SpeechRecognition` / `getUserMedia`) and GPS (`watchPosition`) access. This repository includes ready-to-deploy Docker manifests:
+- **Vercel (Live):** Connected to `main` via [vercel.json](vercel.json) and [api/index.ts](api/index.ts) → https://bolisetu.vercel.app
+- **Render (Docker Blueprint):** Uses [render.yaml](render.yaml) and [Dockerfile](Dockerfile)
+- **Fly.io:** Uses [fly.toml](fly.toml) (`bom` Mumbai region)
 
-- **Vercel (Instant Serverless + Static)**: Connect your GitHub repo on [Vercel](https://vercel.com/new) or run `npx vercel --prod` (`vercel.json` and `api/index.ts` are preconfigured).
-- **Render (Free Docker Blueprint)**: Push this repo to GitHub, open [Render Dashboard](https://dashboard.render.com) → **New +** → **Blueprint** (or **Web Service** → **Docker**), and select your repo. `render.yaml` automatically builds `Dockerfile`, exposes port `3000`, and monitors `/api/health`.
-- **Fly.io**: Run `fly launch --copy-config` (uses `fly.toml` in Mumbai `bom` region).
-- **Railway**: Connect your GitHub repo — Railway detects `Dockerfile` and deploys automatically on port `3000`.
-
-## Local Development
+## Local Development & Tests
 
 ```bash
 npm install
-npm run dev
-```
-
-- Frontend dev server: `http://localhost:5173`
-- Backend API server: `http://localhost:3000`
-
-## Verification & Tests
-
-```bash
-npm run build
-npm test
+npm run dev      # Vite (:5173) + Express API (:3000)
+npm run build    # Production client + server build
+npm test         # Unit & HTTP API test suite
 ```
 
 ## Project Structure
 
-- `server/index.ts` — Express API (`/api/health`, `/api/routes`, `/api/nlu/parse`, `/api/telemetry`) and static client serving
-- `server/data/routes.ts` — Curated Mumbai Central, Mumbai Western, BEST Bus 37, Bengaluru BMTC/Metro MG Road, and Mumbai Metro Line 1 routes with cell-tower anchors
-- `server/nlu/parser.ts` — Hinglish/Hindi/Marathi/Indian-English intent parser, phonetic normalizer, and ambiguity resolver
-- `src/App.tsx` — High-contrast voice-first UI, alert state machine, and interactive Transit Simulator & Edge-Case Lab
-- `src/utils/audioEngine.ts` — Web Audio chime synthesizer, TTS engine, haptics, and 130Hz–3.8kHz noise-filtering DSP monitor
-- `src/utils/speechRecognizer.ts` — Browser Web Speech API wrapper with multi-locale support
-- `docs/BoliSetu_Pitch_Deck.pdf` — Hackathon Pitch Deck (text-first PDF)
+- `server/index.ts` — Express API (`/api/health`, `/api/routes`, `/api/places/search`, `/api/nlu/parse`, `/api/translate`, `/api/translate/languages`)
+- `server/nlu/parser.ts` — Hinglish/Hindi/Marathi/Indian-English phonetic NLU & disambiguation engine
+- `server/places/nominatim.ts` — OpenStreetMap Nominatim India-wide stop & place geocoder
+- `server/translate/translator.ts` — Multi-language translation service with offline transit phrasebook fallback
+- `server/data/routes.ts` — Curated Indian public transit routes with GPS & cell-tower anchors
+- `src/App.tsx` — Modern high-contrast UI, voice alert state machine, and collapsible Simulator Lab
+- `src/components/TransitMap.tsx` — Interactive Leaflet OpenStreetMap with live GPS & destination geofence
+- `src/components/TranslatorBridge.tsx` — Two-way 16-language Voice Translator & travel phraseboard
+- `src/utils/audioEngine.ts` — Mobile-safe Web Audio chimes, TTS unlock/fallback, and haptics
+- `src/utils/speechRecognizer.ts` — Web Speech API wrapper with Indian & global locale support
+- `docs/BoliSetu_Pitch_Deck.pdf` — Hackathon Pitch Deck (text-searchable PDF)
 - `docs/DEMO_SCRIPT.md` — 3-minute YouTube demo walkthrough script
