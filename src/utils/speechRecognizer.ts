@@ -51,7 +51,7 @@ export function isWebSpeechSupported(): boolean {
 }
 
 export interface RecognitionCallbacks {
-  language: SupportedLanguage;
+  language: SupportedLanguage | string;
   onStart: () => void;
   onSpeechDetected?: () => void;
   onInterim: (text: string) => void;

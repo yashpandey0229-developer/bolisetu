@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  Languages,
   Mic,
   MicOff,
   Navigation,
@@ -29,6 +30,7 @@ import type {
   TransitStop
 } from '../shared/types.js';
 import { TransitMap } from './components/TransitMap.js';
+import { TranslatorBridge } from './components/TranslatorBridge.js';
 import {
   playAlertArmedCue,
   playMicCloseCue,
@@ -77,6 +79,7 @@ export default function App() {
   const [alertStage, setAlertStage] = useState<AlertStage>('idle');
 
   const [language, setLanguage] = useState<SupportedLanguage>('auto');
+  const [appMode, setAppMode] = useState<'alert' | 'translate'>('alert');
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
@@ -685,6 +688,36 @@ export default function App() {
         </div>
       </header>
 
+      {/* Primary Mode Switcher: Stop Alert vs Two-Way Voice Translator */}
+      <nav className="mode-tabs" aria-label="App modes">
+        <button
+          type="button"
+          className={`mode-tab-btn ${appMode === 'alert' ? 'active' : ''}`}
+          onClick={() => {
+            unlockMobileAudio();
+            playTapCue();
+            setAppMode('alert');
+          }}
+        >
+          <BellRing size={17} /> Stop Alert
+        </button>
+        <button
+          type="button"
+          className={`mode-tab-btn ${appMode === 'translate' ? 'active' : ''}`}
+          onClick={() => {
+            unlockMobileAudio();
+            playTapCue();
+            setAppMode('translate');
+          }}
+        >
+          <Languages size={17} /> Voice Translator
+        </button>
+      </nav>
+
+      {appMode === 'translate' ? (
+        <TranslatorBridge />
+      ) : (
+        <>
       {/* Supported Languages / Dialect Selector */}
       <section className="lang-strip" aria-label="Voice language selection">
         {(
@@ -1187,6 +1220,8 @@ export default function App() {
           </div>
         )}
       </section>
+        </>
+      )}
 
       {/* Step 3: Full-Screen Wake-Up Arrival Alert Modal */}
       {alertStage === 'arrived' && destinationStop && (

@@ -40,6 +40,24 @@ test('HTTP API: /api/health, /api/routes, and /api/nlu/parse work without API ke
     assert.equal(placesRes.status, 200);
     const placesBody = (await placesRes.json()) as { places: unknown[] };
     assert.ok(Array.isArray(placesBody.places));
+
+    const langRes = await fetch(`${baseUrl}/api/translate/languages`);
+    assert.equal(langRes.status, 200);
+    const langBody = (await langRes.json()) as { languages: unknown[] };
+    assert.ok(langBody.languages.length >= 12);
+
+    const transRes = await fetch(`${baseUrl}/api/translate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: 'Stop here please',
+        sourceLang: 'en-IN',
+        targetLang: 'ja-JP'
+      })
+    });
+    assert.equal(transRes.status, 200);
+    const transBody = (await transRes.json()) as { translatedText: string };
+    assert.ok(transBody.translatedText.length > 0);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

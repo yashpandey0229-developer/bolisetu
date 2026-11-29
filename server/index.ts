@@ -3,11 +3,12 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { HealthResponse, NluParseRequest } from '../shared/types.js';
+import type { HealthResponse, NluParseRequest, TranslateRequest } from '../shared/types.js';
 import { TRANSIT_ROUTES } from './data/routes.js';
 import { tryGeminiFallback } from './nlu/geminiFallback.js';
 import { parseVoiceCommand } from './nlu/parser.js';
 import { searchIndiaPlaces } from './places/nominatim.js';
+import { SUPPORTED_TRANSLATION_LANGUAGES, translateText } from './translate/translator.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,6 +51,24 @@ export function createApp() {
     const lng = typeof req.query.lng === 'string' ? Number(req.query.lng) : undefined;
     const places = await searchIndiaPlaces(q, lat, lng);
     res.json({ places });
+  });
+
+  app.get('/api/translate/languages', (_req, res) => {
+    res.json({ languages: SUPPORTED_TRANSLATION_LANGUAGES });
+  });
+
+  app.post('/api/translate', async (req, res) => {
+    const body = req.body as TranslateRequest;
+    if (!body || typeof body.text !== 'string' || typeof body.targetLang !== 'string') {
+      res.status(400).json({ error: 'Request body must include "text" and "targetLang".' });
+      return;
+    }
+    const result = await translateText({
+      text: body.text,
+      sourceLang: body.sourceLang || 'auto',
+      targetLang: body.targetLang
+    });
+    res.json(result);
   });
 
   app.post('/api/nlu/parse', async (req, res) => {

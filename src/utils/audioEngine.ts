@@ -151,14 +151,14 @@ export function stopHaptic(): void {
 
 function pickBestMobileVoice(
   voices: SpeechSynthesisVoice[],
-  lang: 'en-IN' | 'hi-IN' | 'mr-IN'
+  lang: string
 ): { voice: SpeechSynthesisVoice | null; resolvedLang: string } {
   if (voices.length === 0) {
     return { voice: null, resolvedLang: lang };
   }
 
   const targetLower = lang.toLowerCase();
-  const prefix = lang.slice(0, 2).toLowerCase();
+  const prefix = lang.split('-')[0].toLowerCase();
 
   const exact = voices.find((v) => v.lang.toLowerCase() === targetLower);
   if (exact) return { voice: exact, resolvedLang: exact.lang };
@@ -167,9 +167,14 @@ function pickBestMobileVoice(
   if (sameLang) return { voice: sameLang, resolvedLang: sameLang.lang };
 
   // On phones missing mr-IN voice pack, Hindi or Indian English speaks cleanly instead of muting
-  if (lang === 'mr-IN') {
+  if (targetLower === 'mr-in') {
     const hiVoice = voices.find((v) => v.lang.toLowerCase().startsWith('hi'));
     if (hiVoice) return { voice: hiVoice, resolvedLang: hiVoice.lang };
+  }
+
+  // For global languages (ja, fr, es, ar, etc.) if no local voice pack is installed, pass target lang directly
+  if (!['en', 'hi', 'mr'].includes(prefix)) {
+    return { voice: null, resolvedLang: lang };
   }
 
   const anyIndian = voices.find((v) => v.lang.toLowerCase().includes('in'));
@@ -183,7 +188,7 @@ function pickBestMobileVoice(
 
 export function speakText(
   text: string,
-  lang: 'en-IN' | 'hi-IN' | 'mr-IN' = 'en-IN',
+  lang = 'en-IN',
   callbacks?: { onStart?: () => void; onEnd?: () => void }
 ): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {

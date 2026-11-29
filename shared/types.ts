@@ -96,3 +96,19 @@ export interface HealthResponse {
   geminiConfigured: boolean;
   timestamp: string;
 }
+
+export interface TranslateRequest {
+  text: string;
+  sourceLang: string; // e.g. 'en-IN', 'hi-IN', 'auto'
+  targetLang: string; // e.g. 'ja-JP', 'fr-FR', 'ta-IN', 'es-ES'
+}
+
+export interface TranslateResponse {
+  sourceText: string;
+  translatedText: string;
+  pronunciation?: string;
+  detectedSourceLang: string;
+  targetLang: string;
+  provider: 'google-gtx' | 'mymemory' | 'offline-phrasebook';
+}
+
