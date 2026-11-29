@@ -153,12 +153,6 @@ export function TransitMap({
 
   return (
     <div className="map-card">
-      <div className="map-header">
-        <span>Live Transit Map (OpenStreetMap)</span>
-        <span className="map-legend">
-          <i className="dot-you" /> You &nbsp; <i className="dot-dest" /> Destination
-        </span>
-      </div>
       <div ref={containerRef} className="leaflet-container-box" aria-label="Interactive transit map" />
     </div>
   );

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Languages, Mic, MicOff, Volume2 } from 'lucide-react';
+import { ArrowLeftRight, Mic, MicOff, Volume2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TranslateResponse } from '../../shared/types.js';
 import {
@@ -42,8 +42,7 @@ const QUICK_COMMUTER_PHRASES = [
   'Stop here, please',
   'Please tell me when my stop arrives',
   'Does this go to the station?',
-  'How much is the ticket?',
-  'Where is the nearest bus stop?'
+  'How much is the ticket?'
 ];
 
 export function TranslatorBridge() {
@@ -140,7 +139,7 @@ export function TranslatorBridge() {
     }
 
     if (!isWebSpeechSupported()) {
-      setErrorMsg('Voice mic unavailable in this browser. Type or tap a quick phrase below!');
+      setErrorMsg('Voice mic unavailable in this browser. Type or tap a phrase below!');
       return;
     }
 
@@ -164,18 +163,13 @@ export function TranslatorBridge() {
     });
   };
 
+  const sourceMeta = languages.find((l) => l.code === sourceLang);
   const targetMeta = languages.find((l) => l.code === targetLang);
 
   return (
     <section className="translator-wrap">
-      {/* Two-way Language Picker Card */}
-      <div className="status-card" style={{ gap: 10 }}>
-        <div className="status-header-row">
-          <span className="alert-badge active">
-            <Languages size={14} /> Two-Way Local Talk Bridge
-          </span>
-        </div>
-
+      {/* Compact Language Pair Card */}
+      <div className="translator-card">
         <div className="translator-lang-row">
           <label className="translator-select-group">
             <span>I Speak</span>
@@ -189,7 +183,7 @@ export function TranslatorBridge() {
             >
               {languages.map((l) => (
                 <option key={`src-${l.code}`} value={l.code}>
-                  {l.name} ({l.nativeName})
+                  {l.code === 'en-IN' ? l.name : `${l.nativeName} (${l.name})`}
                 </option>
               ))}
             </select>
@@ -200,9 +194,9 @@ export function TranslatorBridge() {
             className="swap-lang-btn"
             onClick={handleSwapLanguages}
             aria-label="Swap languages for two-way conversation"
-            title="Swap languages (let local person reply)"
+            title="Swap languages"
           >
-            <ArrowLeftRight size={18} />
+            <ArrowLeftRight size={16} />
           </button>
 
           <label className="translator-select-group">
@@ -217,7 +211,7 @@ export function TranslatorBridge() {
             >
               {languages.map((l) => (
                 <option key={`tgt-${l.code}`} value={l.code}>
-                  {l.name} ({l.nativeName})
+                  {l.code === 'en-IN' ? l.name : `${l.nativeName} (${l.name})`}
                 </option>
               ))}
             </select>
@@ -225,7 +219,7 @@ export function TranslatorBridge() {
         </div>
       </div>
 
-      {/* Massive Mic Stage for Voice-to-Local Speech */}
+      {/* Floating Hero Yellow Mic Button */}
       <div className="mic-stage">
         <div className={`mic-ring-wrap ${listening ? 'listening' : ''}`}>
           <div className="mic-pulse-ring" />
@@ -237,22 +231,22 @@ export function TranslatorBridge() {
             onClick={handleMicToggle}
             aria-label={listening ? 'Stop listening' : 'Speak to translate'}
           >
-            {listening ? <MicOff size={56} strokeWidth={2.4} /> : <Mic size={58} strokeWidth={2.4} />}
+            {listening ? <MicOff size={44} strokeWidth={2.3} /> : <Mic size={46} strokeWidth={2.3} />}
             <span className="mic-btn-label">
               {listening
-                ? 'Listening…'
+                ? 'Listening'
                 : translating
-                  ? 'Translating…'
+                  ? 'Translating'
                   : speaking
-                    ? 'Speaking…'
-                    : 'Speak & Translate'}
+                    ? 'Speaking'
+                    : 'Speak'}
             </span>
           </button>
         </div>
 
         <p className="mic-hint">
-          Speak in {languages.find((l) => l.code === sourceLang)?.name ?? 'your language'} — BoliSetu speaks it aloud in{' '}
-          <strong>{targetMeta?.name ?? targetLang}</strong>. Tap ⇄ to let a local reply!
+          Speak in {sourceMeta?.name ?? 'English'}. BoliSetu says it aloud in{' '}
+          {targetMeta?.nativeName ?? targetLang}. Tap ⇄ to let a local reply.
         </p>
 
         {interimText && (
@@ -269,17 +263,17 @@ export function TranslatorBridge() {
         )}
 
         {result && (
-          <div className="dialogue-box" aria-live="polite" style={{ borderColor: '#ffb703' }}>
+          <div className="dialogue-box" aria-live="polite">
             <div className="dialogue-row">
               <span className="dialogue-tag user">You Said</span>
-              <p className="dialogue-text" style={{ fontSize: '0.92rem', color: '#cbd5e1' }}>
+              <p className="dialogue-text" style={{ fontSize: '0.88rem', color: '#a19d92' }}>
                 {result.sourceText}
               </p>
             </div>
 
-            <div className="dialogue-row" style={{ marginTop: 4 }}>
+            <div className="dialogue-row" style={{ marginTop: 2 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <span className="dialogue-tag">{targetMeta?.name ?? result.targetLang} (Show or Play)</span>
+                <span className="dialogue-tag">{targetMeta?.name ?? result.targetLang}</span>
                 <button
                   type="button"
                   className="voice-replay-btn"
@@ -288,20 +282,20 @@ export function TranslatorBridge() {
                     speakTranslation(result.translatedText, targetLang);
                   }}
                 >
-                  <Volume2 size={13} /> Speak Loudly
+                  <Volume2 size={12} /> Replay
                 </button>
               </div>
               <p className="translated-hero-text">{result.translatedText}</p>
               {result.pronunciation && (
-                <p style={{ margin: '2px 0 0', fontSize: '0.86rem', color: '#fde68a' }}>
-                  Pronounce: {result.pronunciation}
+                <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: '#f5b800' }}>
+                  {result.pronunciation}
                 </p>
               )}
             </div>
           </div>
         )}
 
-        {/* Text fallback */}
+        {/* Type to translate */}
         <form
           className="quick-voice-bar"
           onSubmit={(e) => {
@@ -317,7 +311,7 @@ export function TranslatorBridge() {
             className="voice-text-input"
             value={manualInput}
             onChange={(e) => setManualInput(e.target.value)}
-            placeholder="Or type anything to translate & speak…"
+            placeholder="Or type anything to translate and speak"
             aria-label="Text to translate"
           />
           <button type="submit" className="voice-send-btn" disabled={translating}>
@@ -325,9 +319,9 @@ export function TranslatorBridge() {
           </button>
         </form>
 
-        {/* Instant Commuter Quick Phrases */}
-        <div style={{ width: '100%' }}>
-          <p className="sim-section-label">One-Tap Travel Phrases</p>
+        {/* One-Tap Phrases */}
+        <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <p className="section-kicker">One-Tap Phrases</p>
           <div className="chip-grid">
             {QUICK_COMMUTER_PHRASES.map((phrase) => (
               <button

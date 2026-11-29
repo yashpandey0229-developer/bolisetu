@@ -1,22 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
   BellRing,
-  ChevronDown,
-  ChevronUp,
-  Compass,
-  Languages,
   Mic,
   MicOff,
+  Minus,
   Navigation,
   Play,
   Pause,
+  Plus,
   Radio,
   RotateCcw,
-  ShieldCheck,
   SkipForward,
-  Volume2,
   Waves
 } from 'lucide-react';
 import type {
@@ -122,7 +117,6 @@ export default function App() {
   );
 
   const currentStop = activeRoute?.stops[currentStopIndex] ?? null;
-  const nextStop = activeRoute?.stops[currentStopIndex + 1] ?? null;
   const destinationIndex = useMemo(() => {
     if (!activeRoute || !destinationStopId || customDestination) return -1;
     return activeRoute.stops.findIndex((s) => s.id === destinationStopId);
@@ -636,59 +630,36 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      {/* Top Accessibility & Telemetry Header */}
+      {/* Minimal Header */}
       <header className="top-bar">
-        <div className="brand-group">
-          <div className="brand-mark" aria-hidden="true">
-            <Volume2 size={22} strokeWidth={2.6} />
-          </div>
-          <div>
-            <h1 className="brand-title">
-              BoliSetu <span className="brand-hindi">बोलीसेतु</span>
-            </h1>
-            <p className="brand-sub">
-              {customDestination
-                ? 'All-India Live GPS'
-                : activeRoute
-                  ? `${activeRoute.city} • ${activeRoute.shortCode}`
-                  : 'Voice Transit Alert'}
-            </p>
-          </div>
-        </div>
+        <h1 className="brand-title">
+          BoliSetu <span className="brand-hindi">बोलीसेतु</span>
+        </h1>
 
-        <div className="status-pills">
-          <button
-            type="button"
-            className={`pill ${gpsTunnelDropped || locationSource === 'cell_tower_cache' ? 'pill-cell' : 'pill-gps'}`}
-            onClick={toggleTunnelAttenuation}
-            title="Toggle GPS attenuation fallback"
-          >
-            {gpsTunnelDropped || locationSource === 'cell_tower_cache' ? (
-              <>
-                <Radio size={13} /> Cell-Tower Cache
-              </>
-            ) : (
-              <>
-                <Compass size={13} /> {liveGpsActive ? 'GPS Low-Power' : 'GPS + Route Ready'}
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className={`pill ${dspEnabled ? 'pill-dsp-on' : 'pill-dsp-off'}`}
-            onClick={() => {
-              playTapCue();
-              setDspEnabled((v) => !v);
-            }}
-            title="Toggle background transit noise filter"
-          >
-            <ShieldCheck size={13} /> Noise Filter: {dspEnabled ? 'ON' : 'OFF'}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="gps-dot-pill"
+          onClick={toggleTunnelAttenuation}
+          title="GPS status (tap to test cell-tower fallback)"
+        >
+          <span
+            className={`gps-dot ${
+              gpsTunnelDropped || locationSource === 'cell_tower_cache'
+                ? 'cell'
+                : liveGpsActive
+                  ? 'live'
+                  : ''
+            }`}
+          />
+          {gpsTunnelDropped || locationSource === 'cell_tower_cache'
+            ? 'Cell cache'
+            : liveGpsActive
+              ? 'GPS live'
+              : 'GPS off'}
+        </button>
       </header>
 
-      {/* Primary Visual Mode Switcher: Stop Alert vs Two-Way Voice Translator */}
+      {/* White Pill Segmented Switcher */}
       <nav className="mode-tabs" aria-label="App modes">
         <button
           type="button"
@@ -699,17 +670,8 @@ export default function App() {
             setAppMode('alert');
           }}
         >
-          <img
-            src="/images/transit-card.jpg"
-            alt=""
-            className="mode-tab-thumb"
-          />
-          <span className="mode-tab-copy">
-            <span className="mode-tab-title">
-              <BellRing size={15} /> Stop Alert
-            </span>
-            <span className="mode-tab-sub">Wake me at my stop</span>
-          </span>
+          <span className="mode-tab-title">Stop Alert</span>
+          <span className="mode-tab-sub">Wake me at my stop</span>
         </button>
         <button
           type="button"
@@ -720,17 +682,8 @@ export default function App() {
             setAppMode('translate');
           }}
         >
-          <img
-            src="/images/translator-card.jpg"
-            alt=""
-            className="mode-tab-thumb"
-          />
-          <span className="mode-tab-copy">
-            <span className="mode-tab-title">
-              <Languages size={15} /> Translator
-            </span>
-            <span className="mode-tab-sub">Talk in local language</span>
-          </span>
+          <span className="mode-tab-title">Translator</span>
+          <span className="mode-tab-sub">Talk in local language</span>
         </button>
       </nav>
 
@@ -738,7 +691,7 @@ export default function App() {
         <TranslatorBridge />
       ) : (
         <>
-      {/* Supported Languages / Dialect Selector */}
+      {/* Language Pills */}
       <section className="lang-strip" aria-label="Voice language selection">
         {(
           [
@@ -753,6 +706,7 @@ export default function App() {
             type="button"
             className={`lang-btn ${language === item.id ? 'active' : ''}`}
             onClick={() => {
+              unlockMobileAudio();
               playTapCue();
               setLanguage(item.id);
               triggerHaptic('tap', showHapticFeedback);
@@ -763,7 +717,7 @@ export default function App() {
         ))}
       </section>
 
-      {/* High-Contrast Destination & Progress Display */}
+      {/* Clean Standby / Active Destination Card */}
       <section
         className={`status-card ${
           alertStage === 'approaching_2_stops' || alertStage === 'next_stop'
@@ -778,104 +732,73 @@ export default function App() {
           <span
             className={`alert-badge ${
               alertStage === 'idle'
-                ? 'idle'
+                ? ''
                 : alertStage === 'armed'
                   ? 'active'
                   : 'warning'
             }`}
           >
-            <BellRing size={14} />
-            {alertStage === 'idle' && 'Alert: Standby'}
-            {alertStage === 'armed' && 'Alert: Active'}
-            {alertStage === 'approaching_2_stops' && '2 Stops Remaining'}
-            {alertStage === 'next_stop' && 'Next Stop Alert'}
-            {alertStage === 'arrived' && 'Arrived — Wake Up!'}
+            {alertStage === 'idle' && 'STANDBY'}
+            {alertStage === 'armed' && 'ALERT ACTIVE'}
+            {alertStage === 'approaching_2_stops' && '2 STOPS REMAINING'}
+            {alertStage === 'next_stop' && 'NEXT STOP ALERT'}
+            {alertStage === 'arrived' && 'ARRIVED — WAKE UP'}
           </span>
 
           {destinationStop && (
             <button type="button" className="clear-btn" onClick={clearActiveAlert}>
-              Clear Alert
+              Clear
             </button>
           )}
         </div>
 
         {destinationStop ? (
-          <>
-            <div>
-              <h2 className="destination-headline">Destination: {destinationStop.name}</h2>
-              <p className="destination-local">
-                {destinationStop.localName} • Alert: Active
-              </p>
-            </div>
-
-            <div className="route-meta">
-              <span>
-                {customDestination ? (
-                  <>
-                    Tracking: <strong>{userPos ? 'Live Phone GPS' : 'Awaiting GPS'}</strong>
-                  </>
-                ) : (
-                  <>
-                    Current: <strong>{currentStop?.name ?? 'Start'}</strong>
-                  </>
-                )}
-              </span>
-              <span>
-                {customDestination && liveDistanceMeters !== null ? (
-                  <>
-                    <strong>
-                      {liveDistanceMeters >= 1000
-                        ? `${(liveDistanceMeters / 1000).toFixed(1)} km`
-                        : `${Math.round(liveDistanceMeters)} m`}
-                    </strong>{' '}
-                    away (~{etaMinutes} min)
-                  </>
-                ) : (
-                  <>
-                    <strong>
-                      {stopsRemaining ?? '—'} {stopsRemaining === 1 ? 'stop' : 'stops'}
-                    </strong>{' '}
-                    left (~{etaMinutes} min)
-                  </>
-                )}
-              </span>
-            </div>
-
-            <div className={`progress-track ${flashProgress ? 'flashing' : ''}`} role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
-              <div className="progress-fill" style={{ width: `${progressPct}%` }} />
-            </div>
-
-            <div className="stops-mini-row">
-              <span>
-                {customDestination
-                  ? userPos
-                    ? `GPS: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)}`
-                    : 'Enable GPS below for live tracking'
-                  : `Now: ${currentStop?.name}`}
-              </span>
-              <span>
-                {customDestination
-                  ? `Target: ${destinationStop.name}`
-                  : `Next: ${nextStop?.name ?? destinationStop.name}`}
-              </span>
-            </div>
-          </>
+          <div>
+            <h2 className="destination-headline">Destination: {destinationStop.name}</h2>
+            <p className="destination-sub">
+              {customDestination && liveDistanceMeters !== null
+                ? `${liveDistanceMeters >= 1000 ? `${(liveDistanceMeters / 1000).toFixed(1)} km` : `${Math.round(liveDistanceMeters)} m`} away (~${etaMinutes} min)`
+                : `${destinationStop.localName} • ${stopsRemaining ?? '—'} ${stopsRemaining === 1 ? 'stop' : 'stops'} left (~${etaMinutes} min)`}
+            </p>
+          </div>
         ) : (
           <div>
-            <h2 className="destination-headline">{visualBanner}</h2>
-            <p className="destination-local">
-              Current Stop: {currentStop?.name ?? 'Loading route...'} ({currentStop?.localName ?? ''})
+            <h2 className="destination-headline">
+              {visualBanner === 'Ready — Speak your destination stop'
+                ? "Say where you're getting off"
+                : visualBanner}
+            </h2>
+            <p className="destination-sub">
+              Tap the mic and name your stop.
             </p>
           </div>
         )}
+
+        <div className="line-track-wrap">
+          <div className={`line-track ${flashProgress ? 'flashing' : ''}`} role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="line-rail">
+              <div className="line-fill" style={{ width: `${destinationStop ? progressPct : 0}%` }} />
+            </div>
+            <span className="dot-start" />
+            <span className="dot-end" />
+          </div>
+          <div className="stops-mini-row">
+            <span>
+              {destinationStop && !customDestination
+                ? currentStop?.name ?? 'You'
+                : customDestination && userPos
+                  ? 'Live GPS'
+                  : 'You'}
+            </span>
+            <span>{destinationStop ? destinationStop.name : 'Destination'}</span>
+          </div>
+        </div>
       </section>
 
-      {/* Ambiguity Clarification Card ("Speak 1 for Central, 2 for Western") */}
+      {/* Ambiguity Clarification Card */}
       {pendingOptions.length > 0 && (
         <section className="disambig-card" aria-live="assertive">
-          <p className="disambig-title">
-            Speak 1 or 2 (or tap your stop):
-          </p>
+          <p className="disambig-title">Speak 1 or 2 (or tap your stop):</p>
           <div className="disambig-grid">
             {pendingOptions.map((opt) => (
               <button
@@ -886,14 +809,14 @@ export default function App() {
               >
                 <span className="num">Speak &ldquo;{opt.index}&rdquo;</span>
                 <span>{opt.stop.name}</span>
-                <small style={{ color: '#cbd5e1', fontWeight: 400 }}>{opt.stop.localName}</small>
+                <small style={{ color: '#a19d92', fontWeight: 400 }}>{opt.stop.localName}</small>
               </button>
             ))}
           </div>
         </section>
       )}
 
-      {/* Hero Section: Massive Single Hands-Free Microphone Button */}
+      {/* Floating Hero Mic Button + Slim Noise/Voice Meters + BoliSetu Says */}
       <section className="mic-stage">
         <div className={`mic-ring-wrap ${listening ? 'listening' : ''}`}>
           <div className="mic-pulse-ring" />
@@ -905,34 +828,32 @@ export default function App() {
             onClick={() => void handleMicToggle()}
             aria-label={listening ? 'Stop listening' : 'Tap to speak destination or ask status'}
           >
-            {listening ? <MicOff size={56} strokeWidth={2.4} /> : <Mic size={58} strokeWidth={2.4} />}
+            {listening ? <MicOff size={44} strokeWidth={2.3} /> : <Mic size={46} strokeWidth={2.3} />}
             <span className="mic-btn-label">
-              {listening ? 'Listening…' : speaking ? 'Speaking…' : 'Tap to Speak'}
+              {listening ? 'Listening' : speaking ? 'Speaking' : 'Tap to Speak'}
             </span>
           </button>
         </div>
 
         <p className="mic-hint">
-          Say &ldquo;Notify me when we reach Dadar&rdquo;, &ldquo;Bhaiya Dadar aane pe bata dena&rdquo;, or &ldquo;Where are we now?&rdquo;
+          Try &ldquo;Notify me when we reach Dadar&rdquo;, &ldquo;Bhaiya Dadar aane pe bata dena&rdquo;, or &ldquo;Where are we now?&rdquo;
         </p>
 
-        {/* Live Noise-Cancellation DSP Spectrum Indicator */}
         <div className="dsp-meter-row" aria-label="Background noise isolation monitor">
           <div className="meter-item">
-            <span>Transit Noise (Engine/Horn)</span>
+            <span>Transit noise</span>
             <div className="meter-bar">
               <div className="meter-fill-noise" style={{ width: `${dspEnabled ? Math.max(8, Math.round(noiseLevel * 0.4)) : noiseLevel}%` }} />
             </div>
           </div>
           <div className="meter-item">
-            <span>Isolated Speech (130Hz–3.8kHz)</span>
+            <span>Your voice</span>
             <div className="meter-bar">
-              <div className="meter-fill-speech" style={{ width: `${listening ? Math.max(22, speechLevel) : 8}%` }} />
+              <div className="meter-fill-speech" style={{ width: `${listening ? Math.max(24, speechLevel) : 8}%` }} />
             </div>
           </div>
         </div>
 
-        {/* Voice Interaction Transcript & Spoken Response */}
         <div className="dialogue-box" aria-live="polite">
           {(interimTranscript || lastUserTranscript) && (
             <div className="dialogue-row">
@@ -943,7 +864,7 @@ export default function App() {
 
           <div className="dialogue-row">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <span className="dialogue-tag">BoliSetu Voice</span>
+              <span className="dialogue-tag">BoliSetu Says</span>
               <button
                 type="button"
                 className="voice-replay-btn"
@@ -952,7 +873,7 @@ export default function App() {
                   announce(botReply, lastSpokenLang);
                 }}
               >
-                <Volume2 size={12} /> Speak / Replay
+                Replay
               </button>
             </div>
             <p className="dialogue-text">{botReply}</p>
@@ -965,7 +886,6 @@ export default function App() {
           )}
         </div>
 
-        {/* Accessible Text/Voice Fallback Input */}
         <form
           className="quick-voice-bar"
           onSubmit={(e) => {
@@ -981,26 +901,27 @@ export default function App() {
             className="voice-text-input"
             value={manualText}
             onChange={(e) => setManualText(e.target.value)}
-            placeholder="Or type/test phrase (e.g. Where are we now?)…"
+            placeholder="Or type a phrase, e.g. Where are we now?"
             aria-label="Test voice phrase input"
           />
           <button type="submit" className="voice-send-btn">
-            Speak
+            Go
           </button>
         </form>
       </section>
 
-      {/* Real Interactive OpenStreetMap + All-India Stop/Place Finder */}
-      <TransitMap
-        userPos={userPos}
-        routeStops={activeRoute?.stops ?? []}
-        currentStopIndex={currentStopIndex}
-        destinationStop={destinationStop}
-        liveGpsMode={Boolean(customDestination)}
-        onSelectStopFromMap={(stop) => selectMapDestination(stop, false)}
-      />
+      {/* Live Map Section */}
+      <section className="map-section">
+        <p className="section-kicker">Live Map</p>
+        <TransitMap
+          userPos={userPos}
+          routeStops={activeRoute?.stops ?? []}
+          currentStopIndex={currentStopIndex}
+          destinationStop={destinationStop}
+          liveGpsMode={Boolean(customDestination)}
+          onSelectStopFromMap={(stop) => selectMapDestination(stop, false)}
+        />
 
-      <section className="status-card" style={{ padding: '12px 14px', gap: 8 }}>
         <form
           className="quick-voice-bar"
           onSubmit={(e) => {
@@ -1013,10 +934,10 @@ export default function App() {
             className="voice-text-input"
             value={placeQuery}
             onChange={(e) => setPlaceQuery(e.target.value)}
-            placeholder="Search ANY stop, station, or place in India…"
+            placeholder="Search any stop, station or place in India"
             aria-label="Search any place in India"
           />
-          <button type="submit" className="voice-send-btn" disabled={searchingPlaces}>
+          <button type="submit" className="find-white-btn" disabled={searchingPlaces}>
             {searchingPlaces ? '…' : 'Find'}
           </button>
         </form>
@@ -1045,7 +966,7 @@ export default function App() {
                 }}
               >
                 <strong>{place.name}</strong>
-                <small style={{ color: '#94a3b8' }}>{place.displayName}</small>
+                <small style={{ color: '#a19d92' }}>{place.displayName}</small>
               </button>
             ))}
           </div>
@@ -1053,8 +974,7 @@ export default function App() {
 
         <button
           type="button"
-          className={`sim-btn ${liveGpsActive ? 'primary' : ''}`}
-          style={{ width: '100%' }}
+          className={`outline-action-btn ${liveGpsActive ? 'active' : ''}`}
           onClick={() => {
             unlockMobileAudio();
             playTapCue();
@@ -1063,12 +983,12 @@ export default function App() {
             if (!next) setUserPos(null);
           }}
         >
-          <Navigation size={14} />
+          <Navigation size={15} />
           {liveGpsActive
             ? userPos
-              ? 'Live Phone GPS Active (Tap to Pause)'
-              : 'Requesting Phone GPS… (Allow Location)'
-            : 'Use My Phone Live GPS'}
+              ? "Phone's live GPS active (tap to pause)"
+              : 'Requesting phone GPS…'
+            : "Use my phone's live GPS"}
         </button>
       </section>
 
@@ -1082,11 +1002,8 @@ export default function App() {
             setSimOpen((v) => !v);
           }}
         >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <Activity size={18} color="#38bdf8" />
-            Transit Simulator &amp; Edge-Case Lab
-          </span>
-          {simOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+          <span>Transit simulator &amp; edge-case lab</span>
+          {simOpen ? <Minus size={16} /> : <Plus size={16} />}
         </button>
 
         {simOpen && (
@@ -1189,6 +1106,19 @@ export default function App() {
                   onClick={toggleTunnelAttenuation}
                 >
                   <Radio size={14} /> {gpsTunnelDropped ? 'Restore GPS' : 'Simulate GPS Drop'}
+                </button>
+              </div>
+              <div style={{ marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="sim-btn"
+                  style={{ width: '100%' }}
+                  onClick={() => {
+                    playTapCue();
+                    setDspEnabled((v) => !v);
+                  }}
+                >
+                  Noise Filter: {dspEnabled ? 'ON (130Hz–3.8kHz)' : 'OFF'}
                 </button>
               </div>
               <div style={{ marginTop: 8 }}>
