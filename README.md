@@ -28,6 +28,7 @@ No `.env` file or API keys are required.
 
 Mobile browsers require `https://` for live Microphone (`SpeechRecognition` / `getUserMedia`) and GPS (`watchPosition`) access. This repository includes ready-to-deploy Docker manifests:
 
+- **Vercel (Instant Serverless + Static)**: Connect your GitHub repo on [Vercel](https://vercel.com/new) or run `npx vercel --prod` (`vercel.json` and `api/index.ts` are preconfigured).
 - **Render (Free Docker Blueprint)**: Push this repo to GitHub, open [Render Dashboard](https://dashboard.render.com) → **New +** → **Blueprint** (or **Web Service** → **Docker**), and select your repo. `render.yaml` automatically builds `Dockerfile`, exposes port `3000`, and monitors `/api/health`.
 - **Fly.io**: Run `fly launch --copy-config` (uses `fly.toml` in Mumbai `bom` region).
 - **Railway**: Connect your GitHub repo — Railway detects `Dockerfile` and deploys automatically on port `3000`.
