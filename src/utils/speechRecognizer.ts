@@ -25,6 +25,8 @@ interface SpeechRecognitionLike {
   interimResults: boolean;
   maxAlternatives: number;
   onstart: (() => void) | null;
+  onsoundstart: (() => void) | null;
+  onspeechstart: (() => void) | null;
   onresult: ((ev: SpeechRecognitionEventLike) => void) | null;
   onerror: ((ev: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
@@ -51,6 +53,7 @@ export function isWebSpeechSupported(): boolean {
 export interface RecognitionCallbacks {
   language: SupportedLanguage;
   onStart: () => void;
+  onSpeechDetected?: () => void;
   onInterim: (text: string) => void;
   onFinal: (text: string) => void;
   onError: (reason: string) => void;
@@ -60,20 +63,25 @@ export interface RecognitionCallbacks {
 export class VoiceRecognizer {
   private recognition: SpeechRecognitionLike | null = null;
   private finalized = false;
+  private latestInterim = '';
 
-  start(callbacks: RecognitionCallbacks): boolean {
+  start(callbacks: RecognitionCallbacks, overrideLang?: string): boolean {
     const Ctor = getSpeechCtor();
     if (!Ctor) {
-      callbacks.onError('Web Speech Recognition is unavailable in this browser. Use the sample voice buttons or Chrome/Edge.');
+      callbacks.onError(
+        'Voice input is unavailable in this browser. Open in Chrome/Edge on Android or type/tap a phrase below.'
+      );
       return false;
     }
 
     this.stop();
     this.finalized = false;
+    this.latestInterim = '';
 
     const rec = new Ctor();
     this.recognition = rec;
-    rec.lang = callbacks.language === 'auto' ? 'en-IN' : callbacks.language;
+    const requestedLang = overrideLang ?? (callbacks.language === 'auto' ? 'en-IN' : callbacks.language);
+    rec.lang = requestedLang;
     rec.continuous = false;
     rec.interimResults = true;
     rec.maxAlternatives = 3;
@@ -82,7 +90,16 @@ export class VoiceRecognizer {
       callbacks.onStart();
     };
 
+    rec.onsoundstart = () => {
+      callbacks.onSpeechDetected?.();
+    };
+
+    rec.onspeechstart = () => {
+      callbacks.onSpeechDetected?.();
+    };
+
     rec.onresult = (event) => {
+      callbacks.onSpeechDetected?.();
       let interim = '';
       let finalText = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -96,7 +113,8 @@ export class VoiceRecognizer {
       }
 
       if (interim.trim()) {
-        callbacks.onInterim(interim.trim());
+        this.latestInterim = interim.trim();
+        callbacks.onInterim(this.latestInterim);
       }
       if (finalText.trim() && !this.finalized) {
         this.finalized = true;
@@ -106,17 +124,37 @@ export class VoiceRecognizer {
 
     rec.onerror = (event) => {
       if (event.error === 'aborted') return;
+
+      // Mobile phones missing mr-IN offline pack can fall back to hi-IN / en-IN automatically
+      if (event.error === 'language-not-supported' && requestedLang !== 'en-IN') {
+        const fallback = requestedLang === 'mr-IN' ? 'hi-IN' : 'en-IN';
+        this.recognition = null;
+        this.start(callbacks, fallback);
+        return;
+      }
+
       const messages: Record<string, string> = {
-        'not-allowed': 'Microphone permission denied. Allow mic access or tap a sample voice phrase below.',
-        'no-speech': 'No speech detected over transit noise. Tap mic and speak closer.',
-        'network': 'Browser speech service unavailable offline. Use quick voice phrases or check connection.',
-        'audio-capture': 'No microphone hardware found. Use the Voice Simulator phrases below.'
+        'not-allowed':
+          'Microphone permission denied. Tap the lock/mic icon in your browser address bar to allow microphone access.',
+        'service-not-allowed':
+          'Microphone service blocked by browser settings. Ensure Chrome microphone access is enabled.',
+        'no-speech':
+          'No voice detected. Tap the mic button and speak clearly right after the beep.',
+        network:
+          'Speech recognition service offline. Use the search box or quick voice chips below.',
+        'audio-capture':
+          'Phone microphone could not be opened. Close any other app using the mic and try again.'
       };
-      callbacks.onError(messages[event.error] ?? `Speech recognition error: ${event.error}`);
+      callbacks.onError(messages[event.error] ?? `Voice input error: ${event.error}`);
     };
 
     rec.onend = () => {
       this.recognition = null;
+      // On some Android Chrome versions, recognition ends with only interim transcript
+      if (!this.finalized && this.latestInterim.trim()) {
+        this.finalized = true;
+        callbacks.onFinal(this.latestInterim.trim());
+      }
       callbacks.onEnd();
     };
 
@@ -124,7 +162,7 @@ export class VoiceRecognizer {
       rec.start();
       return true;
     } catch {
-      callbacks.onError('Could not start microphone listener.');
+      callbacks.onError('Could not start microphone listener. Please tap again.');
       return false;
     }
   }

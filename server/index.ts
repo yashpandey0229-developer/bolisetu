@@ -7,6 +7,7 @@ import type { HealthResponse, NluParseRequest } from '../shared/types.js';
 import { TRANSIT_ROUTES } from './data/routes.js';
 import { tryGeminiFallback } from './nlu/geminiFallback.js';
 import { parseVoiceCommand } from './nlu/parser.js';
+import { searchIndiaPlaces } from './places/nominatim.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +44,14 @@ export function createApp() {
     res.json({ routes: TRANSIT_ROUTES });
   });
 
+  app.get('/api/places/search', async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q : '';
+    const lat = typeof req.query.lat === 'string' ? Number(req.query.lat) : undefined;
+    const lng = typeof req.query.lng === 'string' ? Number(req.query.lng) : undefined;
+    const places = await searchIndiaPlaces(q, lat, lng);
+    res.json({ places });
+  });
+
   app.post('/api/nlu/parse', async (req, res) => {
     const body = req.body as NluParseRequest;
     if (!body || typeof body.transcript !== 'string') {
@@ -51,7 +60,46 @@ export function createApp() {
     }
 
     const localResult = parseVoiceCommand(body);
-    const result = await tryGeminiFallback(body, localResult);
+    let result = localResult;
+
+    // If not in curated demo routes, look up ANY station/bus stop/place across India via OpenStreetMap
+    if (localResult.needsGeocode && localResult.destinationQuery) {
+      const places = await searchIndiaPlaces(
+        localResult.destinationQuery,
+        body.userLat,
+        body.userLng
+      );
+      if (places.length > 0) {
+        const top = places[0];
+        result = {
+          intent: 'set_destination',
+          detectedLanguage: localResult.detectedLanguage,
+          confidence: 0.86,
+          rawTranscript: localResult.rawTranscript,
+          cleanedTranscript: localResult.cleanedTranscript,
+          matchedStop: {
+            id: top.id,
+            name: top.name,
+            localName: top.displayName.split(',').slice(1, 3).join(', ').trim() || 'India Transit',
+            aliases: [top.name.toLowerCase()],
+            lat: top.lat,
+            lng: top.lng,
+            avgMinutesFromPrev: 5,
+            cellTowerId: 'IN-LIVE-GPS'
+          },
+          matchedRouteId: 'live-india-gps',
+          matchedRouteName: 'Live GPS Map (India)',
+          spokenReply: `Setting alert for ${top.name}. I will track your live GPS and wake you before arrival.`,
+          spokenLang: localResult.spokenLang,
+          visualBanner: `Destination: ${top.name} | Live GPS Alert Active`,
+          engine: 'osm-nominatim-india'
+        };
+      }
+    }
+
+    if (result.intent === 'unknown') {
+      result = await tryGeminiFallback(body, result);
+    }
 
     recentLogs.unshift({
       timestamp: new Date().toISOString(),

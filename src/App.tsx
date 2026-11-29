@@ -23,9 +23,12 @@ import type {
   DisambiguationOption,
   LocationSource,
   NluParseResponse,
+  PlaceSearchResult,
   SupportedLanguage,
-  TransitRoute
+  TransitRoute,
+  TransitStop
 } from '../shared/types.js';
+import { TransitMap } from './components/TransitMap.js';
 import {
   playAlertArmedCue,
   playMicCloseCue,
@@ -38,8 +41,8 @@ import {
   stopHaptic,
   stopSpeaking,
   stopWakeupAlarmLoop,
-  TransitNoiseFilterMonitor,
-  triggerHaptic
+  triggerHaptic,
+  unlockMobileAudio
 } from './utils/audioEngine.js';
 import { isWebSpeechSupported, VoiceRecognizer } from './utils/speechRecognizer.js';
 
@@ -92,6 +95,12 @@ export default function App() {
   const [gpsTunnelDropped, setGpsTunnelDropped] = useState(false);
   const [locationSource, setLocationSource] = useState<LocationSource>('simulator');
   const [liveGpsActive, setLiveGpsActive] = useState(false);
+  const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [customDestination, setCustomDestination] = useState<TransitStop | null>(null);
+  const [placeQuery, setPlaceQuery] = useState('');
+  const [placeResults, setPlaceResults] = useState<PlaceSearchResult[]>([]);
+  const [searchingPlaces, setSearchingPlaces] = useState(false);
+  const [lastSpokenLang, setLastSpokenLang] = useState<'en-IN' | 'hi-IN' | 'mr-IN'>('en-IN');
 
   // Journey Simulator & UI feedback
   const [autoPilot, setAutoPilot] = useState(false);
@@ -101,7 +110,6 @@ export default function App() {
   const [manualText, setManualText] = useState('');
 
   const recognizerRef = useRef<VoiceRecognizer | null>(null);
-  const noiseMonitorRef = useRef<TransitNoiseFilterMonitor | null>(null);
   const hapticTimerRef = useRef<number | null>(null);
   const triggeredStagesRef = useRef<Set<string>>(new Set());
 
@@ -113,27 +121,42 @@ export default function App() {
   const currentStop = activeRoute?.stops[currentStopIndex] ?? null;
   const nextStop = activeRoute?.stops[currentStopIndex + 1] ?? null;
   const destinationIndex = useMemo(() => {
-    if (!activeRoute || !destinationStopId) return -1;
+    if (!activeRoute || !destinationStopId || customDestination) return -1;
     return activeRoute.stops.findIndex((s) => s.id === destinationStopId);
-  }, [activeRoute, destinationStopId]);
+  }, [activeRoute, destinationStopId, customDestination]);
 
-  const destinationStop = destinationIndex >= 0 && activeRoute ? activeRoute.stops[destinationIndex] : null;
+  const destinationStop =
+    customDestination ??
+    (destinationIndex >= 0 && activeRoute ? activeRoute.stops[destinationIndex] : null);
+
+  const liveDistanceMeters = useMemo(() => {
+    if (!userPos || !destinationStop) return null;
+    return haversineMeters(userPos.lat, userPos.lng, destinationStop.lat, destinationStop.lng);
+  }, [userPos, destinationStop]);
+
   const stopsRemaining =
     destinationIndex >= 0 ? Math.max(0, destinationIndex - currentStopIndex) : null;
 
   const etaMinutes = useMemo(() => {
+    if (liveDistanceMeters !== null && customDestination) {
+      return Math.max(1, Math.round(liveDistanceMeters / 420)); // ~25 km/h urban transit speed
+    }
     if (!activeRoute || destinationIndex < 0 || destinationIndex <= currentStopIndex) return 0;
     let mins = 0;
     for (let i = currentStopIndex + 1; i <= destinationIndex; i++) {
       mins += activeRoute.stops[i]?.avgMinutesFromPrev ?? 4;
     }
     return mins;
-  }, [activeRoute, currentStopIndex, destinationIndex]);
+  }, [activeRoute, currentStopIndex, destinationIndex, liveDistanceMeters, customDestination]);
 
   const progressPct = useMemo(() => {
+    if (customDestination && liveDistanceMeters !== null) {
+      const clamped = Math.max(8, Math.min(100, Math.round(100 - Math.min(liveDistanceMeters, 8000) / 80)));
+      return clamped;
+    }
     if (!activeRoute || destinationIndex <= 0) return 0;
     return Math.min(100, Math.max(6, Math.round((currentStopIndex / destinationIndex) * 100)));
-  }, [activeRoute, currentStopIndex, destinationIndex]);
+  }, [activeRoute, currentStopIndex, destinationIndex, customDestination, liveDistanceMeters]);
 
   const showHapticFeedback = useCallback((label: string) => {
     setHapticNotice(label);
@@ -143,6 +166,7 @@ export default function App() {
 
   const announce = useCallback((text: string, lang: 'en-IN' | 'hi-IN' | 'mr-IN' = 'en-IN') => {
     setBotReply(text);
+    setLastSpokenLang(lang);
     speakText(text, lang, {
       onStart: () => setSpeaking(true),
       onEnd: () => setSpeaking(false)
@@ -172,7 +196,6 @@ export default function App() {
     return () => {
       stopWakeupAlarmLoop();
       stopSpeaking();
-      noiseMonitorRef.current?.stop();
       recognizerRef.current?.stop();
     };
   }, []);
@@ -233,26 +256,62 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [autoPilot, activeRoute]);
 
-  // Optional real low-power GPS tracking (switches to high accuracy within 3 stops)
+  // Live GPS Distance Alert State Machine (for India-wide destinations anywhere on OpenStreetMap)
+  useEffect(() => {
+    if (!customDestination || liveDistanceMeters === null) return;
+    const keyFar = `${customDestination.id}:gps1500`;
+    const keyNear = `${customDestination.id}:gps450`;
+
+    if (liveDistanceMeters <= 450 && !triggeredStagesRef.current.has(keyNear)) {
+      triggeredStagesRef.current.add(keyNear);
+      setAlertStage('arrived');
+      startWakeupAlarmLoop();
+      triggerHaptic('arrival', showHapticFeedback);
+      announce(`Wake up! Next stop is ${customDestination.name}. Prepare to alight.`, 'en-IN');
+    } else if (
+      liveDistanceMeters <= 1500 &&
+      liveDistanceMeters > 450 &&
+      !triggeredStagesRef.current.has(keyFar)
+    ) {
+      triggeredStagesRef.current.add(keyFar);
+      setAlertStage('approaching_2_stops');
+      setFlashProgress(true);
+      window.setTimeout(() => setFlashProgress(false), 1800);
+      playWarningCue();
+      triggerHaptic('warning', showHapticFeedback);
+      announce(
+        `Heads up! Approaching ${customDestination.name}. About ${(liveDistanceMeters / 1000).toFixed(1)} kilometers remaining.`,
+        'en-IN'
+      );
+    }
+  }, [customDestination, liveDistanceMeters, announce, showHapticFeedback]);
+
+  // Optional real low-power GPS tracking (switches to high accuracy within 3 stops or 2km)
   useEffect(() => {
     if (!liveGpsActive || gpsTunnelDropped || !activeRoute) return;
     if (!('geolocation' in navigator)) return;
 
-    const highAccuracy = stopsRemaining !== null && stopsRemaining <= 3;
+    const highAccuracy =
+      (stopsRemaining !== null && stopsRemaining <= 3) ||
+      (liveDistanceMeters !== null && liveDistanceMeters <= 2000);
+
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
         setLocationSource('gps');
-        let bestIdx = currentStopIndex;
-        let minDist = Infinity;
-        activeRoute.stops.forEach((stop, idx) => {
-          const d = haversineMeters(pos.coords.latitude, pos.coords.longitude, stop.lat, stop.lng);
-          if (d < minDist) {
-            minDist = d;
-            bestIdx = idx;
+        setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        if (!customDestination) {
+          let bestIdx = currentStopIndex;
+          let minDist = Infinity;
+          activeRoute.stops.forEach((stop, idx) => {
+            const d = haversineMeters(pos.coords.latitude, pos.coords.longitude, stop.lat, stop.lng);
+            if (d < minDist) {
+              minDist = d;
+              bestIdx = idx;
+            }
+          });
+          if (minDist < 900) {
+            setCurrentStopIndex(bestIdx);
           }
-        });
-        if (minDist < 900) {
-          setCurrentStopIndex(bestIdx);
         }
       },
       () => {
@@ -267,34 +326,72 @@ export default function App() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [liveGpsActive, gpsTunnelDropped, activeRoute, stopsRemaining, currentStopIndex]);
+  }, [
+    liveGpsActive,
+    gpsTunnelDropped,
+    activeRoute,
+    stopsRemaining,
+    liveDistanceMeters,
+    customDestination,
+    currentStopIndex
+  ]);
 
   const dismissArrivalAlert = useCallback(() => {
+    unlockMobileAudio();
     playTapCue();
     stopWakeupAlarmLoop();
     stopHaptic();
     setAlertStage('idle');
     setDestinationStopId(null);
+    setCustomDestination(null);
     setVisualBanner('Arrived safely — Ready for your next ride');
     announce('Alert dismissed. Have a safe journey!', 'en-IN');
   }, [announce]);
 
   const clearActiveAlert = useCallback(() => {
+    unlockMobileAudio();
     playTapCue();
     stopWakeupAlarmLoop();
     stopHaptic();
     triggeredStagesRef.current.clear();
     setDestinationStopId(null);
+    setCustomDestination(null);
     setPendingOptions([]);
     setAlertStage('idle');
     setVisualBanner('Alert cleared — Speak destination to start');
     announce('Destination alert cleared.', 'en-IN');
   }, [announce]);
 
+  const selectMapDestination = useCallback(
+    (stop: TransitStop, isCustomIndiaPlace: boolean) => {
+      unlockMobileAudio();
+      triggeredStagesRef.current.clear();
+      setPendingOptions([]);
+      if (isCustomIndiaPlace) {
+        setCustomDestination(stop);
+        setDestinationStopId(stop.id);
+        setLiveGpsActive(true);
+      } else {
+        setCustomDestination(null);
+        setDestinationStopId(stop.id);
+      }
+      setAlertStage('armed');
+      playAlertArmedCue();
+      triggerHaptic('armed', showHapticFeedback);
+      setVisualBanner(`Destination: ${stop.name} | Alert: Active`);
+      announce(
+        `Setting alert for ${stop.name}. I will remind you before and upon arrival.`,
+        'en-IN'
+      );
+    },
+    [announce, showHapticFeedback]
+  );
+
   const processTranscript = useCallback(
     async (transcript: string) => {
       const trimmed = transcript.trim();
       if (!trimmed) return;
+      unlockMobileAudio();
       setLastUserTranscript(trimmed);
       setInterimTranscript('');
 
@@ -307,6 +404,10 @@ export default function App() {
             routeId: activeRouteId,
             currentStopIndex,
             destinationStopId,
+            destinationName: customDestination?.name ?? null,
+            distanceMeters: liveDistanceMeters,
+            userLat: userPos?.lat ?? null,
+            userLng: userPos?.lng ?? null,
             pendingOptions,
             alertRinging: alertStage === 'arrived',
             preferredLanguage: language
@@ -314,6 +415,7 @@ export default function App() {
         });
         const data = (await res.json()) as NluParseResponse;
         setVisualBanner(data.visualBanner);
+        setEngineBadge(data.engine);
 
         if (data.intent === 'dismiss_alert') {
           dismissArrivalAlert();
@@ -342,6 +444,18 @@ export default function App() {
           setPendingOptions([]);
           triggeredStagesRef.current.clear();
 
+          if (data.matchedRouteId === 'live-india-gps') {
+            setCustomDestination(data.matchedStop);
+            setDestinationStopId(data.matchedStop.id);
+            setLiveGpsActive(true);
+            setAlertStage('armed');
+            playAlertArmedCue();
+            triggerHaptic('armed', showHapticFeedback);
+            announce(data.spokenReply, data.spokenLang);
+            return;
+          }
+
+          setCustomDestination(null);
           const targetRouteId = data.matchedRouteId ?? activeRouteId;
           const targetRoute = routes.find((r) => r.id === targetRouteId) ?? activeRoute;
           const newDestIdx =
@@ -353,12 +467,10 @@ export default function App() {
             nextCurrentIdx = 0;
             setCurrentStopIndex(0);
           } else if (newDestIdx >= 0 && newDestIdx <= currentStopIndex) {
-            // Reset simulated trip to start if user picks an earlier stop on the current route
             nextCurrentIdx = 0;
             setCurrentStopIndex(0);
           }
 
-          // Prevent the proximity effect from immediately interrupting the confirmation TTS
           if (newDestIdx >= 0) {
             const initialRemaining = newDestIdx - nextCurrentIdx;
             if (initialRemaining === 2 || initialRemaining === 1) {
@@ -383,7 +495,6 @@ export default function App() {
           return;
         }
 
-        // Unclear / Unknown utterance
         playMicCloseCue();
         announce(data.spokenReply, data.spokenLang);
       } catch {
@@ -392,8 +503,13 @@ export default function App() {
     },
     [
       activeRouteId,
+      activeRoute,
+      routes,
       currentStopIndex,
       destinationStopId,
+      customDestination,
+      liveDistanceMeters,
+      userPos,
       pendingOptions,
       alertStage,
       language,
@@ -406,13 +522,15 @@ export default function App() {
 
   const stopListening = useCallback(() => {
     recognizerRef.current?.stop();
-    noiseMonitorRef.current?.stop();
     setListening(false);
     setNoiseLevel(12);
     setSpeechLevel(4);
   }, []);
 
   const handleMicToggle = useCallback(async () => {
+    // Synchronously unlock mobile TTS & AudioContext inside the tap gesture
+    unlockMobileAudio();
+
     if (listening) {
       playMicCloseCue();
       stopListening();
@@ -426,27 +544,27 @@ export default function App() {
     if (!recognizerRef.current) {
       recognizerRef.current = new VoiceRecognizer();
     }
-    if (!noiseMonitorRef.current) {
-      noiseMonitorRef.current = new TransitNoiseFilterMonitor();
-    }
 
     if (!isWebSpeechSupported()) {
       setBotReply(
-        'Browser speech recognition is unavailable here (try Chrome/Edge on Android or Desktop). You can type or tap a sample voice phrase below!'
+        'Voice input is unavailable in this browser. Open in Chrome/Edge on Android or type/tap a destination below!'
       );
       return;
     }
 
     setInterimTranscript('');
-    // Start DSP noise-filter meter in parallel
-    void noiseMonitorRef.current.start(dspEnabled, (rawLvl, filteredLvl) => {
-      setNoiseLevel(rawLvl);
-      setSpeechLevel(filteredLvl);
-    });
 
+    // Do NOT open competing getUserMedia() while SpeechRecognition runs (prevents Android mic lock)
     recognizerRef.current.start({
       language,
-      onStart: () => setListening(true),
+      onStart: () => {
+        setListening(true);
+        setSpeechLevel(28);
+      },
+      onSpeechDetected: () => {
+        setSpeechLevel(76);
+        setNoiseLevel(dspEnabled ? 18 : 64);
+      },
       onInterim: (text) => setInterimTranscript(text),
       onFinal: (finalText) => {
         stopListening();
@@ -463,10 +581,12 @@ export default function App() {
   }, [listening, stopListening, dspEnabled, language, processTranscript, showHapticFeedback]);
 
   const handleRouteChange = (newRouteId: string) => {
+    unlockMobileAudio();
     playTapCue();
     setActiveRouteId(newRouteId);
     setCurrentStopIndex(0);
     setDestinationStopId(null);
+    setCustomDestination(null);
     setPendingOptions([]);
     setAlertStage('idle');
     setAutoPilot(false);
@@ -475,7 +595,30 @@ export default function App() {
     setVisualBanner(`Route: ${chosen?.shortCode ?? newRouteId} — Speak destination`);
   };
 
+  const handlePlaceSearch = async () => {
+    const q = placeQuery.trim();
+    if (q.length < 2) return;
+    unlockMobileAudio();
+    playTapCue();
+    setSearchingPlaces(true);
+    try {
+      const params = new URLSearchParams({ q });
+      if (userPos) {
+        params.set('lat', String(userPos.lat));
+        params.set('lng', String(userPos.lng));
+      }
+      const res = await fetch(`/api/places/search?${params.toString()}`);
+      const data = (await res.json()) as { places: PlaceSearchResult[] };
+      setPlaceResults(data.places ?? []);
+    } catch {
+      setPlaceResults([]);
+    } finally {
+      setSearchingPlaces(false);
+    }
+  };
+
   const toggleTunnelAttenuation = () => {
+    unlockMobileAudio();
     playTapCue();
     const next = !gpsTunnelDropped;
     setGpsTunnelDropped(next);
@@ -501,7 +644,11 @@ export default function App() {
               BoliSetu <span className="brand-hindi">बोलीसेतु</span>
             </h1>
             <p className="brand-sub">
-              {activeRoute ? `${activeRoute.city} • ${activeRoute.shortCode}` : 'Voice Transit Alert'}
+              {customDestination
+                ? 'All-India Live GPS'
+                : activeRoute
+                  ? `${activeRoute.city} • ${activeRoute.shortCode}`
+                  : 'Voice Transit Alert'}
             </p>
           </div>
         </div>
@@ -610,13 +757,34 @@ export default function App() {
 
             <div className="route-meta">
               <span>
-                Current: <strong>{currentStop?.name ?? 'Start'}</strong>
+                {customDestination ? (
+                  <>
+                    Tracking: <strong>{userPos ? 'Live Phone GPS' : 'Awaiting GPS'}</strong>
+                  </>
+                ) : (
+                  <>
+                    Current: <strong>{currentStop?.name ?? 'Start'}</strong>
+                  </>
+                )}
               </span>
               <span>
-                <strong>
-                  {stopsRemaining} {stopsRemaining === 1 ? 'stop' : 'stops'}
-                </strong>{' '}
-                left (~{etaMinutes} min)
+                {customDestination && liveDistanceMeters !== null ? (
+                  <>
+                    <strong>
+                      {liveDistanceMeters >= 1000
+                        ? `${(liveDistanceMeters / 1000).toFixed(1)} km`
+                        : `${Math.round(liveDistanceMeters)} m`}
+                    </strong>{' '}
+                    away (~{etaMinutes} min)
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {stopsRemaining ?? '—'} {stopsRemaining === 1 ? 'stop' : 'stops'}
+                    </strong>{' '}
+                    left (~{etaMinutes} min)
+                  </>
+                )}
               </span>
             </div>
 
@@ -625,8 +793,18 @@ export default function App() {
             </div>
 
             <div className="stops-mini-row">
-              <span>Now: {currentStop?.name}</span>
-              <span>Next: {nextStop?.name ?? destinationStop.name}</span>
+              <span>
+                {customDestination
+                  ? userPos
+                    ? `GPS: ${userPos.lat.toFixed(4)}, ${userPos.lng.toFixed(4)}`
+                    : 'Enable GPS below for live tracking'
+                  : `Now: ${currentStop?.name}`}
+              </span>
+              <span>
+                {customDestination
+                  ? `Target: ${destinationStop.name}`
+                  : `Next: ${nextStop?.name ?? destinationStop.name}`}
+              </span>
             </div>
           </>
         ) : (
@@ -711,7 +889,19 @@ export default function App() {
           )}
 
           <div className="dialogue-row">
-            <span className="dialogue-tag">BoliSetu Voice</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span className="dialogue-tag">BoliSetu Voice</span>
+              <button
+                type="button"
+                className="voice-replay-btn"
+                onClick={() => {
+                  unlockMobileAudio();
+                  announce(botReply, lastSpokenLang);
+                }}
+              >
+                <Volume2 size={12} /> Speak / Replay
+              </button>
+            </div>
             <p className="dialogue-text">{botReply}</p>
           </div>
 
@@ -745,6 +935,88 @@ export default function App() {
             Speak
           </button>
         </form>
+      </section>
+
+      {/* Real Interactive OpenStreetMap + All-India Stop/Place Finder */}
+      <TransitMap
+        userPos={userPos}
+        routeStops={activeRoute?.stops ?? []}
+        currentStopIndex={currentStopIndex}
+        destinationStop={destinationStop}
+        liveGpsMode={Boolean(customDestination)}
+        onSelectStopFromMap={(stop) => selectMapDestination(stop, false)}
+      />
+
+      <section className="status-card" style={{ padding: '12px 14px', gap: 8 }}>
+        <form
+          className="quick-voice-bar"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handlePlaceSearch();
+          }}
+        >
+          <input
+            type="text"
+            className="voice-text-input"
+            value={placeQuery}
+            onChange={(e) => setPlaceQuery(e.target.value)}
+            placeholder="Search ANY stop, station, or place in India…"
+            aria-label="Search any place in India"
+          />
+          <button type="submit" className="voice-send-btn" disabled={searchingPlaces}>
+            {searchingPlaces ? '…' : 'Find'}
+          </button>
+        </form>
+
+        {placeResults.length > 0 && (
+          <div className="place-results-list">
+            {placeResults.map((place) => (
+              <button
+                key={place.id}
+                type="button"
+                className="place-result-btn"
+                onClick={() => {
+                  const stop: TransitStop = {
+                    id: place.id,
+                    name: place.name,
+                    localName: place.displayName.split(',').slice(1, 3).join(', ').trim() || 'India',
+                    aliases: [place.name.toLowerCase()],
+                    lat: place.lat,
+                    lng: place.lng,
+                    avgMinutesFromPrev: 5,
+                    cellTowerId: 'IN-LIVE-GPS'
+                  };
+                  setPlaceResults([]);
+                  setPlaceQuery('');
+                  selectMapDestination(stop, true);
+                }}
+              >
+                <strong>{place.name}</strong>
+                <small style={{ color: '#94a3b8' }}>{place.displayName}</small>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <button
+          type="button"
+          className={`sim-btn ${liveGpsActive ? 'primary' : ''}`}
+          style={{ width: '100%' }}
+          onClick={() => {
+            unlockMobileAudio();
+            playTapCue();
+            const next = !liveGpsActive;
+            setLiveGpsActive(next);
+            if (!next) setUserPos(null);
+          }}
+        >
+          <Navigation size={14} />
+          {liveGpsActive
+            ? userPos
+              ? 'Live Phone GPS Active (Tap to Pause)'
+              : 'Requesting Phone GPS… (Allow Location)'
+            : 'Use My Phone Live GPS'}
+        </button>
       </section>
 
       {/* Collapsible Demo & Transit Simulator Drawer */}

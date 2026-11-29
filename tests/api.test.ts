@@ -35,6 +35,11 @@ test('HTTP API: /api/health, /api/routes, and /api/nlu/parse work without API ke
     const parsed = (await parseRes.json()) as { intent: string; matchedStop?: { id: string } };
     assert.equal(parsed.intent, 'set_destination');
     assert.equal(parsed.matchedStop?.id, 'kurla');
+
+    const placesRes = await fetch(`${baseUrl}/api/places/search?q=`);
+    assert.equal(placesRes.status, 200);
+    const placesBody = (await placesRes.json()) as { places: unknown[] };
+    assert.ok(Array.isArray(placesBody.places));
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

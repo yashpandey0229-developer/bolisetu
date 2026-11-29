@@ -2,12 +2,12 @@ export type SupportedLanguage = 'auto' | 'en-IN' | 'hi-IN' | 'mr-IN';
 
 export type DetectedLanguage = 'en-IN' | 'hi-IN' | 'mr-IN' | 'hinglish';
 
-export type TransitMode = 'local_train' | 'bus' | 'metro';
+export type TransitMode = 'local_train' | 'bus' | 'metro' | 'live_gps';
 
 export interface TransitStop {
   id: string;
   name: string;
-  localName: string; // Devanagari / Hindi / Marathi / local script
+  localName: string; // Devanagari / Hindi / Marathi / local script or area subtitle
   aliases: string[];
   ambiguityGroup?: string;
   lat: number;
@@ -23,6 +23,15 @@ export interface TransitRoute {
   city: string;
   mode: TransitMode;
   stops: TransitStop[];
+}
+
+export interface PlaceSearchResult {
+  id: string;
+  name: string;
+  displayName: string;
+  lat: number;
+  lng: number;
+  category?: string;
 }
 
 export type NluIntent =
@@ -47,6 +56,10 @@ export interface NluParseRequest {
   routeId?: string;
   currentStopIndex?: number;
   destinationStopId?: string | null;
+  destinationName?: string | null;
+  distanceMeters?: number | null;
+  userLat?: number | null;
+  userLng?: number | null;
   pendingOptions?: DisambiguationOption[];
   alertRinging?: boolean;
   preferredLanguage?: SupportedLanguage;
@@ -59,6 +72,8 @@ export interface NluParseResponse {
   confidence: number;
   rawTranscript: string;
   cleanedTranscript: string;
+  destinationQuery?: string;
+  needsGeocode?: boolean;
   matchedStop?: TransitStop;
   matchedRouteId?: string;
   matchedRouteName?: string;
@@ -66,7 +81,7 @@ export interface NluParseResponse {
   spokenReply: string;
   spokenLang: 'en-IN' | 'hi-IN' | 'mr-IN';
   visualBanner: string;
-  engine: 'built-in-hinglish-nlu' | 'gemini-hybrid';
+  engine: 'built-in-hinglish-nlu' | 'osm-nominatim-india' | 'gemini-hybrid';
 }
 
 export type AlertStage = 'idle' | 'armed' | 'approaching_2_stops' | 'next_stop' | 'arrived';

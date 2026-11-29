@@ -1,20 +1,50 @@
-// Web Audio API synthesizer, TTS wrapper, Haptic engine, and Noise-Filtering DSP
+// Web Audio API synthesizer, Mobile-Safe TTS wrapper, Haptic engine, and Noise-Filtering DSP
 
 let sharedCtx: AudioContext | null = null;
 let alarmInterval: number | null = null;
 let activeUtteranceId = 0;
+let ttsUnlocked = false;
+let speakDelayTimer: number | null = null;
+let speakWatchdogTimer: number | null = null;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtx) return null;
   if (!sharedCtx) {
     sharedCtx = new AudioCtx();
   }
   if (sharedCtx.state === 'suspended') {
-    void sharedCtx.resume();
+    void sharedCtx.resume().catch(() => {});
   }
   return sharedCtx;
+}
+
+/**
+ * Must be called synchronously inside a user tap/click handler on mobile browsers
+ * (iOS Safari & Android Chrome) so delayed TTS & audio alerts after async fetch() are permitted.
+ */
+export function unlockMobileAudio(): void {
+  getAudioContext();
+
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || ttsUnlocked) {
+    return;
+  }
+
+  try {
+    const synth = window.speechSynthesis;
+    // Trigger voice list population on Android Chrome
+    synth.getVoices();
+    const primer = new SpeechSynthesisUtterance(' ');
+    primer.volume = 0;
+    primer.rate = 10;
+    synth.speak(primer);
+    ttsUnlocked = true;
+  } catch {
+    // Ignore if blocked
+  }
 }
 
 function playTone(
@@ -47,13 +77,13 @@ export function playTapCue(): void {
 }
 
 export function playMicOpenCue(): void {
-  playTone(523.25, 0.09, 'sine', 0.14, 0);
-  playTone(783.99, 0.14, 'sine', 0.16, 0.08);
+  // Brief cue before microphone opens so it doesn't bleed into Android SpeechRecognition
+  playTone(587.33, 0.07, 'sine', 0.12, 0);
 }
 
 export function playMicCloseCue(): void {
-  playTone(659.25, 0.08, 'sine', 0.12, 0);
-  playTone(440, 0.12, 'sine', 0.1, 0.07);
+  playTone(520, 0.07, 'sine', 0.1, 0);
+  playTone(392, 0.1, 'sine', 0.08, 0.06);
 }
 
 export function playAlertArmedCue(): void {
@@ -119,6 +149,38 @@ export function stopHaptic(): void {
   }
 }
 
+function pickBestMobileVoice(
+  voices: SpeechSynthesisVoice[],
+  lang: 'en-IN' | 'hi-IN' | 'mr-IN'
+): { voice: SpeechSynthesisVoice | null; resolvedLang: string } {
+  if (voices.length === 0) {
+    return { voice: null, resolvedLang: lang };
+  }
+
+  const targetLower = lang.toLowerCase();
+  const prefix = lang.slice(0, 2).toLowerCase();
+
+  const exact = voices.find((v) => v.lang.toLowerCase() === targetLower);
+  if (exact) return { voice: exact, resolvedLang: exact.lang };
+
+  const sameLang = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+  if (sameLang) return { voice: sameLang, resolvedLang: sameLang.lang };
+
+  // On phones missing mr-IN voice pack, Hindi or Indian English speaks cleanly instead of muting
+  if (lang === 'mr-IN') {
+    const hiVoice = voices.find((v) => v.lang.toLowerCase().startsWith('hi'));
+    if (hiVoice) return { voice: hiVoice, resolvedLang: hiVoice.lang };
+  }
+
+  const anyIndian = voices.find((v) => v.lang.toLowerCase().includes('in'));
+  if (anyIndian) return { voice: anyIndian, resolvedLang: anyIndian.lang };
+
+  const enFallback = voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+  if (enFallback) return { voice: enFallback, resolvedLang: enFallback.lang };
+
+  return { voice: voices[0], resolvedLang: voices[0].lang };
+}
+
 export function speakText(
   text: string,
   lang: 'en-IN' | 'hi-IN' | 'mr-IN' = 'en-IN',
@@ -131,48 +193,97 @@ export function speakText(
 
   const synth = window.speechSynthesis;
   const myId = ++activeUtteranceId;
-  synth.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang;
-  utterance.rate = 0.96;
-  utterance.pitch = 1.0;
-  utterance.volume = 1.0;
-
-  const voices = synth.getVoices();
-  const preferredVoice =
-    voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ||
-    voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase())) ||
-    voices.find((v) => v.lang.toLowerCase().includes('in'));
-
-  if (preferredVoice) {
-    utterance.voice = preferredVoice;
+  if (speakDelayTimer !== null) {
+    window.clearTimeout(speakDelayTimer);
+    speakDelayTimer = null;
+  }
+  if (speakWatchdogTimer !== null) {
+    window.clearTimeout(speakWatchdogTimer);
+    speakWatchdogTimer = null;
   }
 
-  utterance.onstart = () => {
-    if (myId === activeUtteranceId) callbacks?.onStart?.();
-  };
-  utterance.onend = () => {
-    if (myId === activeUtteranceId) callbacks?.onEnd?.();
-  };
-  utterance.onerror = () => {
-    if (myId === activeUtteranceId) callbacks?.onEnd?.();
+  const needsCancel = synth.speaking || synth.pending;
+  if (needsCancel) {
+    synth.cancel();
+  }
+
+  const runSpeak = () => {
+    if (myId !== activeUtteranceId) return;
+
+    try {
+      if (synth.paused) synth.resume();
+    } catch {
+      // Ignore
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices();
+    const { voice, resolvedLang } = pickBestMobileVoice(voices, lang);
+
+    utterance.lang = resolvedLang;
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.96;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (speakWatchdogTimer !== null) {
+        window.clearTimeout(speakWatchdogTimer);
+        speakWatchdogTimer = null;
+      }
+      if (myId === activeUtteranceId) callbacks?.onEnd?.();
+    };
+
+    utterance.onstart = () => {
+      if (myId === activeUtteranceId) callbacks?.onStart?.();
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+
+    // Watchdog in case mobile Chrome drops onend
+    speakWatchdogTimer = window.setTimeout(finish, 12000);
+
+    try {
+      synth.speak(utterance);
+      // On some Android devices onstart isn't fired immediately
+      callbacks?.onStart?.();
+    } catch {
+      finish();
+    }
   };
 
-  synth.speak(utterance);
+  // Android Chrome silently drops utterances spoken synchronously after cancel()
+  if (needsCancel) {
+    speakDelayTimer = window.setTimeout(runSpeak, 80);
+  } else {
+    runSpeak();
+  }
 }
 
 export function stopSpeaking(): void {
   activeUtteranceId++;
+  if (speakDelayTimer !== null) {
+    window.clearTimeout(speakDelayTimer);
+    speakDelayTimer = null;
+  }
+  if (speakWatchdogTimer !== null) {
+    window.clearTimeout(speakWatchdogTimer);
+    speakWatchdogTimer = null;
+  }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
 }
 
 /**
- * Web Audio DSP Noise Filter Pipeline for crowded buses & local trains:
- * Mic -> HighPass (120Hz, strips engine rumble) -> LowPass (3800Hz, strips horn screech)
- * -> DynamicsCompressor -> AnalyserNode (returns live speech isolation energy 0..100).
+ * Web Audio DSP Noise Filter Pipeline for standalone noise testing:
+ * Mic -> HighPass (130Hz, strips engine rumble) -> LowPass (3800Hz, strips horn screech)
+ * -> DynamicsCompressor -> AnalyserNode.
+ * Note: Kept separate from SpeechRecognition on mobile so Android AudioRecord does not lock.
  */
 export class TransitNoiseFilterMonitor {
   private stream: MediaStream | null = null;
@@ -229,7 +340,6 @@ export class TransitNoiseFilterMonitor {
       const tick = () => {
         if (!this.analyser) return;
         this.analyser.getByteFrequencyData(data);
-        // Speech band (roughly 300Hz - 3400Hz) vs low rumble bins
         let speechSum = 0;
         let rumbleSum = 0;
         for (let i = 0; i < data.length; i++) {
@@ -265,16 +375,11 @@ export class TransitNoiseFilterMonitor {
   }
 }
 
-/**
- * Generates brief synthetic Indian transit noise (diesel bus engine + horn pulse)
- * so judges can hear and test the noise-cancellation badge live.
- */
 export function playSimulatedTransitNoiseBurst(): void {
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
 
-  // Low-frequency diesel bus engine rumble (filtered out by 130Hz HPF in mic pipeline)
   const rumble = ctx.createOscillator();
   const rumbleGain = ctx.createGain();
   rumble.type = 'sawtooth';
@@ -285,7 +390,6 @@ export function playSimulatedTransitNoiseBurst(): void {
   rumble.start(now);
   rumble.stop(now + 1.15);
 
-  // Brief traffic horn chirp
   playTone(466, 0.18, 'square', 0.045, 0.25);
   playTone(466, 0.22, 'square', 0.045, 0.5);
 }

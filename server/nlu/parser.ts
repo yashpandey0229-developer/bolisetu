@@ -247,13 +247,31 @@ function buildConfirmationMessage(
   return `Setting alert for ${stopName}. I will remind you 2 stops before and upon arrival.`;
 }
 
+function formatDistance(meters: number): string {
+  if (meters >= 1000) {
+    return `${(meters / 1000).toFixed(1)} kilometers`;
+  }
+  return `${Math.max(50, Math.round(meters / 10) * 10)} meters`;
+}
+
 function buildStatusReply(
   currentStopName: string,
   nextStopName: string | null,
   destinationName: string | null,
   stopsRemaining: number | null,
-  spokenLang: 'en-IN' | 'hi-IN' | 'mr-IN'
+  spokenLang: 'en-IN' | 'hi-IN' | 'mr-IN',
+  distanceMeters?: number | null
 ): string {
+  if (destinationName && typeof distanceMeters === 'number' && Number.isFinite(distanceMeters)) {
+    if (distanceMeters <= 450) {
+      return `You are ${formatDistance(distanceMeters)} from ${destinationName}. Prepare to alight now.`;
+    }
+    if (spokenLang === 'hi-IN') {
+      return `${destinationName} अभी लगभग ${formatDistance(distanceMeters)} दूर है।`;
+    }
+    return `You are ${formatDistance(distanceMeters)} away from ${destinationName}.`;
+  }
+
   if (destinationName && stopsRemaining !== null) {
     if (stopsRemaining <= 0) {
       return spokenLang === 'mr-IN'
@@ -392,13 +410,21 @@ export function parseVoiceCommand(req: NluParseRequest): NluParseResponse {
     /\b(where|location|status|current|now|how far|how many|remaining|kahan|kaha|kitna|kitne|kaunsa|pahunche|pahunch|kuthe|kiti|aaho|ahot|aya kya|aaya kya)\b/.test(normRaw) ||
     /कहाँ|कहां|कितने|कुठे/.test(rawTranscript)
   ) {
+    const effectiveDestName = destStop?.name ?? req.destinationName ?? null;
     const reply = buildStatusReply(
       currentStop.name,
       nextStop?.name ?? null,
-      destStop?.name ?? null,
+      effectiveDestName,
       stopsRemaining,
-      spokenLang
+      spokenLang,
+      req.distanceMeters
     );
+    const liveBanner =
+      effectiveDestName && typeof req.distanceMeters === 'number'
+        ? `${formatDistance(req.distanceMeters)} to ${effectiveDestName}`
+        : effectiveDestName && stopsRemaining !== null
+          ? `Approaching ${nextStop?.name ?? currentStop.name} • ${stopsRemaining} stops to ${effectiveDestName}`
+          : `Current Stop: ${currentStop.name}`;
     return {
       intent: 'status_check',
       detectedLanguage,
@@ -407,9 +433,7 @@ export function parseVoiceCommand(req: NluParseRequest): NluParseResponse {
       cleanedTranscript: normRaw,
       spokenReply: reply,
       spokenLang,
-      visualBanner: destStop && stopsRemaining !== null
-        ? `Approaching ${nextStop?.name ?? currentStop.name} • ${stopsRemaining} stops to ${destStop.name}`
-        : `Current Stop: ${currentStop.name}`,
+      visualBanner: liveBanner,
       engine: 'built-in-hinglish-nlu'
     };
   }
@@ -448,6 +472,8 @@ export function parseVoiceCommand(req: NluParseRequest): NluParseResponse {
       confidence: 0.25,
       rawTranscript,
       cleanedTranscript: stopQuery,
+      destinationQuery: stopQuery.length >= 2 ? stopQuery : undefined,
+      needsGeocode: stopQuery.length >= 2,
       spokenReply:
         spokenLang === 'hi-IN'
           ? 'माफ़ कीजिए, स्टॉप का नाम साफ़ नहीं सुनाई दिया। कृपया दोबारा बोलें, जैसे दादर या एम जी रोड।'
