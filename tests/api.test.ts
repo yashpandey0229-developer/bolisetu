@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createApp } from '../server/index.js';
+
+test('HTTP API: /api/health, /api/routes, and /api/nlu/parse work without API keys', async () => {
+  const app = createApp();
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve) => server.once('listening', () => resolve()));
+  const addr = server.address();
+  assert.ok(addr && typeof addr === 'object');
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+    const health = (await healthRes.json()) as { status: string; nluEngine: string };
+    assert.equal(health.status, 'ok');
+    assert.match(health.nluEngine, /built-in-hinglish-nlu/);
+
+    const routesRes = await fetch(`${baseUrl}/api/routes`);
+    assert.equal(routesRes.status, 200);
+    const routesBody = (await routesRes.json()) as { routes: unknown[] };
+    assert.ok(routesBody.routes.length >= 5);
+
+    const parseRes = await fetch(`${baseUrl}/api/nlu/parse`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        transcript: 'Mujhe Kurla station utarna hai',
+        routeId: 'mumbai-central-local',
+        currentStopIndex: 0
+      })
+    });
+    assert.equal(parseRes.status, 200);
+    const parsed = (await parseRes.json()) as { intent: string; matchedStop?: { id: string } };
+    assert.equal(parsed.intent, 'set_destination');
+    assert.equal(parsed.matchedStop?.id, 'kurla');
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});

@@ -1,0 +1,18 @@
+{
+  "name": "BoliSetu — Voice Transit Stop Alert",
+  "short_name": "BoliSetu",
+  "description": "Hands-free, voice-first transit stop-alert companion for public buses, autos, and local trains in India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070B14",
+  "theme_color": "#FFB703",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

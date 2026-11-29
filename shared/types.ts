@@ -1,0 +1,83 @@
+export type SupportedLanguage = 'auto' | 'en-IN' | 'hi-IN' | 'mr-IN';
+
+export type DetectedLanguage = 'en-IN' | 'hi-IN' | 'mr-IN' | 'hinglish';
+
+export type TransitMode = 'local_train' | 'bus' | 'metro';
+
+export interface TransitStop {
+  id: string;
+  name: string;
+  localName: string; // Devanagari / Hindi / Marathi / local script
+  aliases: string[];
+  ambiguityGroup?: string;
+  lat: number;
+  lng: number;
+  avgMinutesFromPrev: number;
+  cellTowerId: string;
+}
+
+export interface TransitRoute {
+  id: string;
+  name: string;
+  shortCode: string;
+  city: string;
+  mode: TransitMode;
+  stops: TransitStop[];
+}
+
+export type NluIntent =
+  | 'set_destination'
+  | 'next_stop_alert'
+  | 'status_check'
+  | 'disambiguate_choice'
+  | 'dismiss_alert'
+  | 'cancel_alert'
+  | 'help'
+  | 'unknown';
+
+export interface DisambiguationOption {
+  index: number; // 1-based ("Speak 1 for..., 2 for...")
+  stop: TransitStop;
+  routeId: string;
+  routeName: string;
+}
+
+export interface NluParseRequest {
+  transcript: string;
+  routeId?: string;
+  currentStopIndex?: number;
+  destinationStopId?: string | null;
+  pendingOptions?: DisambiguationOption[];
+  alertRinging?: boolean;
+  preferredLanguage?: SupportedLanguage;
+  simulatedNoiseDb?: number;
+}
+
+export interface NluParseResponse {
+  intent: NluIntent;
+  detectedLanguage: DetectedLanguage;
+  confidence: number;
+  rawTranscript: string;
+  cleanedTranscript: string;
+  matchedStop?: TransitStop;
+  matchedRouteId?: string;
+  matchedRouteName?: string;
+  disambiguationOptions?: DisambiguationOption[];
+  spokenReply: string;
+  spokenLang: 'en-IN' | 'hi-IN' | 'mr-IN';
+  visualBanner: string;
+  engine: 'built-in-hinglish-nlu' | 'gemini-hybrid';
+}
+
+export type AlertStage = 'idle' | 'armed' | 'approaching_2_stops' | 'next_stop' | 'arrived';
+
+export type LocationSource = 'gps' | 'cell_tower_cache' | 'simulator';
+
+export interface HealthResponse {
+  status: 'ok';
+  service: string;
+  version: string;
+  nluEngine: string;
+  geminiConfigured: boolean;
+  timestamp: string;
+}

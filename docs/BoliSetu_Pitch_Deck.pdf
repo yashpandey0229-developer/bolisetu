@@ -1,0 +1,368 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 6 >>
+endobj
+4 0 obj
+<< /Length 1379 >>
+stream
+q 1.0 w
+0.035 0.055 0.100 rg
+0.0 0.0 792.0 446.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+0.0 436.0 792.0 10.0 re f Q
+q 1.0 w
+0.120 0.170 0.280 rg
+54.0 336.0 180.0 26.0 re f Q
+BT /F2 11.0 Tf 1.000 0.718 0.012 rg 66.0 345.0 Td (ROUND 2 PROTOTYPE) Tj ET
+BT /F2 46.0 Tf 1.000 1.000 1.000 rg 54.0 281.0 Td (BoliSetu) Tj ET
+BT /F2 18.0 Tf 1.000 0.718 0.012 rg 54.0 244.0 Td (Hands-Free, Voice-First Transit Stop-Alert Companion for India) Tj ET
+BT /F1 13.0 Tf 0.780 0.840 0.930 rg 54.0 208.0 Td (Theme: Public Infrastructure & Everyday Access for All) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+54.0 62.0 684.0 108.0 re f Q
+q 1.0 w
+0.060 0.730 0.510 rg
+54.0 166.0 684.0 4.0 re f Q
+BT /F2 13.0 Tf 0.060 0.730 0.510 rg 70.0 144.0 Td (Core Promise) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 70.0 122.0 Td (- Speak your destination naturally in Indian English, Hindi, Hinglish, or Marathi.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 70.0 103.0 Td (- Example: 'Mujhe MG Road station utarna hai' or 'Bhaiya Dadar aane pe bata dena'.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 70.0 84.0 Td (- BoliSetu filters transit noise, tracks live progress, and wakes you 2 stops before and upon) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 70.0 69.0 Td (  arrival.) Tj ET
+BT /F1 9.5 Tf 0.600 0.680 0.800 rg 54.0 24.0 Td (Built by Yash Pandey | Working Prototype on Docker Port 3000 | Zero Secret Keys Required) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 446] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 3025 >>
+stream
+q 1.0 w
+0.035 0.055 0.100 rg
+0.0 0.0 792.0 446.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+0.0 438.0 792.0 8.0 re f Q
+q 1.0 w
+0.100 0.150 0.250 rg
+42.0 398.0 220.0 22.0 re f Q
+BT /F2 9.5 Tf 1.000 0.718 0.012 rg 52.0 405.0 Td (1. PROBLEM & SOLUTION) Tj ET
+BT /F2 24.0 Tf 1.000 1.000 1.000 rg 42.0 362.0 Td (Why Commuters Miss Stops - And How Voice Solves It) Tj ET
+q 1.0 w
+0.180 0.250 0.380 rg
+42.0 350.0 708.0 1.5 re f Q
+BT /F1 9.0 Tf 0.600 0.680 0.800 rg 42.0 20.0 Td (BoliSetu | Hands-Free Voice-First Transit Stop-Alert Companion) Tj ET
+BT /F2 9.0 Tf 1.000 0.718 0.012 rg 712.0 20.0 Td (Slide 2 / 6) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+42.0 64.0 342.0 268.0 re f Q
+q 1.0 w
+0.940 0.270 0.270 rg
+42.0 328.0 342.0 4.0 re f Q
+BT /F2 13.0 Tf 0.940 0.270 0.270 rg 58.0 306.0 Td (The Problem) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 284.0 Td (- Visual display boards on Indian buses, shared) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 269.0 Td (  autos, and local trains are often missing,) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 254.0 Td (  broken, or in unfamiliar scripts.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 235.0 Td (- Deafening engine noise, horns, and crowded) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 220.0 Td (  coaches drown out station announcements.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 201.0 Td (- Passengers hold handrails or luggage, making) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 186.0 Td (  typing on complex map apps unsafe or) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 171.0 Td (  impossible.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 152.0 Td (- Visually impaired, elderly, and low-literacy) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 137.0 Td (  riders face constant anxiety on unfamiliar) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 122.0 Td (  routes.) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+408.0 64.0 342.0 268.0 re f Q
+q 1.0 w
+0.060 0.730 0.510 rg
+408.0 328.0 342.0 4.0 re f Q
+BT /F2 13.0 Tf 0.060 0.730 0.510 rg 424.0 306.0 Td (The BoliSetu Solution) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 284.0 Td (- Single massive mic button: zero typing, zero) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 269.0 Td (  reading required, full audio feedback on every) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 254.0 Td (  action.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 235.0 Td (- Understands code-switched Hinglish, Hindi,) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 220.0 Td (  Marathi, and Indian English accents.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 201.0 Td (- Ambiguity handling: asks 'Speak 1 for Dadar) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 186.0 Td (  Central, 2 for Dadar Western'.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 167.0 Td (- Live status checks \('Where are we now?'\) and) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 152.0 Td (  continuous wake-up chime + spoken alert +) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 137.0 Td (  haptic vibration at arrival.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 446] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 2823 >>
+stream
+q 1.0 w
+0.035 0.055 0.100 rg
+0.0 0.0 792.0 446.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+0.0 438.0 792.0 8.0 re f Q
+q 1.0 w
+0.100 0.150 0.250 rg
+42.0 398.0 220.0 22.0 re f Q
+BT /F2 9.5 Tf 1.000 0.718 0.012 rg 52.0 405.0 Td (2. WHO IT IS FOR) Tj ET
+BT /F2 24.0 Tf 1.000 1.000 1.000 rg 42.0 362.0 Td (Serving 150M+ Daily Public Transit Commuters in India) Tj ET
+q 1.0 w
+0.180 0.250 0.380 rg
+42.0 350.0 708.0 1.5 re f Q
+BT /F1 9.0 Tf 0.600 0.680 0.800 rg 42.0 20.0 Td (BoliSetu | Hands-Free Voice-First Transit Stop-Alert Companion) Tj ET
+BT /F2 9.0 Tf 1.000 0.718 0.012 rg 712.0 20.0 Td (Slide 3 / 6) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+42.0 180.0 342.0 152.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+42.0 328.0 342.0 4.0 re f Q
+BT /F2 13.0 Tf 1.000 0.718 0.012 rg 58.0 306.0 Td (Primary User Segments) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 284.0 Td (- Daily urban & tier-2/rural bus, shared auto,) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 269.0 Td (  and suburban rail commuters.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 250.0 Td (- Visually impaired passengers needing reliable) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 235.0 Td (  non-visual stop cues.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 216.0 Td (- Senior citizens and non-tech-savvy or) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 201.0 Td (  non-literate workers.) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+408.0 180.0 342.0 152.0 re f Q
+q 1.0 w
+0.220 0.740 0.970 rg
+408.0 328.0 342.0 4.0 re f Q
+BT /F2 13.0 Tf 0.220 0.740 0.970 rg 424.0 306.0 Td (Market Scale & Impact) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 284.0 Td (- 150+ million daily public transit rides across) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 269.0 Td (  Indian cities and regional networks.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 250.0 Td (- Pilot targets: 90%+ stop-arrival accuracy) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 235.0 Td (  across regional dialects.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 216.0 Td (- Goal: Reduce missed-stop incidents by 70%+ and) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 201.0 Td (  achieve 80% 30-day retention.) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+42.0 56.0 708.0 108.0 re f Q
+q 1.0 w
+0.060 0.730 0.510 rg
+42.0 160.0 708.0 4.0 re f Q
+BT /F2 13.0 Tf 0.060 0.730 0.510 rg 58.0 138.0 Td (Why Voice-First Wins Over Existing Map Apps) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 116.0 Td (- Google Maps / transit apps require typing stop names, reading small text, and watching screens) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 101.0 Td (  while standing.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 82.0 Td (- BoliSetu works completely eyes-free in pocket or hand via voice prompts, chimes, and vibration) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 67.0 Td (  patterns.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 446] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 2962 >>
+stream
+q 1.0 w
+0.035 0.055 0.100 rg
+0.0 0.0 792.0 446.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+0.0 438.0 792.0 8.0 re f Q
+q 1.0 w
+0.100 0.150 0.250 rg
+42.0 398.0 220.0 22.0 re f Q
+BT /F2 9.5 Tf 1.000 0.718 0.012 rg 52.0 405.0 Td (3. DEPENDENCIES & RESILIENCE) Tj ET
+BT /F2 24.0 Tf 1.000 1.000 1.000 rg 42.0 362.0 Td (Voice Stack, Models & What Happens If They Fail) Tj ET
+q 1.0 w
+0.180 0.250 0.380 rg
+42.0 350.0 708.0 1.5 re f Q
+BT /F1 9.0 Tf 0.600 0.680 0.800 rg 42.0 20.0 Td (BoliSetu | Hands-Free Voice-First Transit Stop-Alert Companion) Tj ET
+BT /F2 9.0 Tf 1.000 0.718 0.012 rg 712.0 20.0 Td (Slide 4 / 6) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+42.0 162.0 342.0 174.0 re f Q
+q 1.0 w
+0.220 0.740 0.970 rg
+42.0 332.0 342.0 4.0 re f Q
+BT /F2 13.0 Tf 0.220 0.740 0.970 rg 58.0 310.0 Td (Core Stack & Services Used) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 288.0 Td (- ASR: Browser Web Speech API \(en-IN, hi-IN,) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 273.0 Td (  mr-IN\) for zero-cost voice capture.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 254.0 Td (- Noise Filter: Web Audio DSP \(130Hz HPF + 3.8kHz) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 239.0 Td (  LPF + compressor\).) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 220.0 Td (- NLU & Output: Built-in Hinglish phonetic parser) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 205.0 Td (  + Web TTS + Vibration API.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 186.0 Td (- Optional LLM: Gemini API \(optional; runs 100%) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 171.0 Td (  without keys\).) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+408.0 162.0 342.0 174.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+408.0 332.0 342.0 4.0 re f Q
+BT /F2 13.0 Tf 1.000 0.718 0.012 rg 424.0 310.0 Td (If Cloud APIs Get Costly or Stop Working) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 288.0 Td (- Zero LLM Lock-In: Built-in) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 273.0 Td (  Hinglish/Marathi/Hindi NLU runs locally for $0.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 254.0 Td (- Offline ASR Fallback: Falls back to on-device) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 239.0 Td (  Vosk/Whisper or tap phrases.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 220.0 Td (- GPS Attenuation: Switches to cached cell-tower) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 424.0 205.0 Td (  IDs + stop-timer dead-reckoning.) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+42.0 46.0 708.0 102.0 re f Q
+q 1.0 w
+0.060 0.730 0.510 rg
+42.0 144.0 708.0 4.0 re f Q
+BT /F2 13.0 Tf 0.060 0.730 0.510 rg 58.0 122.0 Td (Unit Economics Advantage) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 100.0 Td (- Intent parsing, stop matching, DSP audio filtering, chimes, and TTS run locally or via native) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 85.0 Td (  device APIs,) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 66.0 Td (- keeping marginal cost per commuter near zero - sustainable as a free public-good service.) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 446] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 3670 >>
+stream
+q 1.0 w
+0.035 0.055 0.100 rg
+0.0 0.0 792.0 446.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+0.0 438.0 792.0 8.0 re f Q
+q 1.0 w
+0.100 0.150 0.250 rg
+42.0 398.0 220.0 22.0 re f Q
+BT /F2 9.5 Tf 1.000 0.718 0.012 rg 52.0 405.0 Td (4. LAUNCH PLAN) Tj ET
+BT /F2 24.0 Tf 1.000 1.000 1.000 rg 42.0 362.0 Td (Reaching Our First 10,000 Commuters & Scaling Across India) Tj ET
+q 1.0 w
+0.180 0.250 0.380 rg
+42.0 350.0 708.0 1.5 re f Q
+BT /F1 9.0 Tf 0.600 0.680 0.800 rg 42.0 20.0 Td (BoliSetu | Hands-Free Voice-First Transit Stop-Alert Companion) Tj ET
+BT /F2 9.0 Tf 1.000 0.718 0.012 rg 712.0 20.0 Td (Slide 5 / 6) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+42.0 64.0 224.0 268.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+42.0 328.0 224.0 4.0 re f Q
+BT /F2 13.0 Tf 1.000 0.718 0.012 rg 58.0 306.0 Td (Phase 1: Pilot \(Days 1-30\)) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 284.0 Td (- Start in Mumbai on) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 269.0 Td (  Central/Western Local & BEST) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 254.0 Td (  Bus Route 37.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 235.0 Td (- Partner with visually) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 220.0 Td (  impaired commuter groups) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 205.0 Td (  \(e.g. NAB India\) for) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 190.0 Td (  accessibility testing.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 171.0 Td (- Validate noisy-bus wake-up) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 156.0 Td (  reliability &) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 141.0 Td (  Hinglish/Marathi accuracy.) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+284.0 64.0 224.0 268.0 re f Q
+q 1.0 w
+0.220 0.740 0.970 rg
+284.0 328.0 224.0 4.0 re f Q
+BT /F2 13.0 Tf 0.220 0.740 0.970 rg 300.0 306.0 Td (Phase 2: Distribution) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 284.0 Td (- Place audio-guided QR) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 269.0 Td (  stickers at bus stops & auto) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 254.0 Td (  stands: scan once, bookmark) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 239.0 Td (  PWA.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 220.0 Td (- Zero-install web app \(<200KB\)) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 205.0 Td (  works on budget Rs 5,000) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 190.0 Td (  Android phones.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 171.0 Td (- Share short WhatsApp) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 156.0 Td (  voice-demo clips in commuter) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 300.0 141.0 Td (  groups.) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+526.0 64.0 224.0 268.0 re f Q
+q 1.0 w
+0.060 0.730 0.510 rg
+526.0 328.0 224.0 4.0 re f Q
+BT /F2 13.0 Tf 0.060 0.730 0.510 rg 542.0 306.0 Td (Phase 3: City Scale) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 284.0 Td (- Expand GTFS stop catalogs to) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 269.0 Td (  Bengaluru \(BMTC\), Pune) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 254.0 Td (  \(PMPML\), and Delhi) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 239.0 Td (  \(DTC/Metro\).) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 220.0 Td (- Add Tamil, Telugu, Bengali,) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 205.0 Td (  and Kannada phonetic stop) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 190.0 Td (  packs.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 171.0 Td (- Integrate with municipal) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 156.0 Td (  transit agencies for live bus) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 542.0 141.0 Td (  feeds.) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 446] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 1933 >>
+stream
+q 1.0 w
+0.035 0.055 0.100 rg
+0.0 0.0 792.0 446.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+0.0 438.0 792.0 8.0 re f Q
+q 1.0 w
+0.100 0.150 0.250 rg
+42.0 398.0 220.0 22.0 re f Q
+BT /F2 9.5 Tf 1.000 0.718 0.012 rg 52.0 405.0 Td (PROTOTYPE STATUS) Tj ET
+BT /F2 24.0 Tf 1.000 1.000 1.000 rg 42.0 362.0 Td (Working End-to-End Prototype Ready for Evaluation) Tj ET
+q 1.0 w
+0.180 0.250 0.380 rg
+42.0 350.0 708.0 1.5 re f Q
+BT /F1 9.0 Tf 0.600 0.680 0.800 rg 42.0 20.0 Td (BoliSetu | Hands-Free Voice-First Transit Stop-Alert Companion) Tj ET
+BT /F2 9.0 Tf 1.000 0.718 0.012 rg 712.0 20.0 Td (Slide 6 / 6) Tj ET
+q 1.0 w
+0.075 0.105 0.175 rg
+42.0 64.0 708.0 268.0 re f Q
+q 1.0 w
+1.000 0.718 0.012 rg
+42.0 328.0 708.0 4.0 re f Q
+BT /F2 13.0 Tf 1.000 0.718 0.012 rg 58.0 306.0 Td (What Works Today in Our GitHub & Docker Prototype) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 284.0 Td (- 1. One-Command Startup: 'docker compose up' exposes BoliSetu on port 3000 with zero API keys) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 269.0 Td (  needed.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 250.0 Td (- 2. Complete 3-Step Voice Flow: Set Destination \(with Hinglish & Marathi\), In-Transit Status) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 235.0 Td (  Check \('Where are we now?'\), and Wake-Up Arrival Alarm.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 216.0 Td (- 3. Ambiguity Disambiguation: Saying 'Dadar' prompts 'Speak 1 for Central, 2 for Western' and) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 201.0 Td (  resolves spoken numbers.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 182.0 Td (- 4. Edge-Case Lab: Real-time 130Hz-3.8kHz Web Audio noise filter, synthetic bus noise test, and) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 167.0 Td (  GPS-drop cell-tower fallback.) Tj ET
+BT /F1 10.5 Tf 0.900 0.930 0.970 rg 58.0 148.0 Td (- 5. Verified Quality: Automated unit & HTTP API test suite passing 8/8 checks.) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 792 446] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 17
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000000160 00000 n 
+0000000250 00000 n 
+0000001681 00000 n 
+0000001817 00000 n 
+0000004894 00000 n 
+0000005030 00000 n 
+0000007905 00000 n 
+0000008041 00000 n 
+0000011056 00000 n 
+0000011194 00000 n 
+0000014917 00000 n 
+0000015055 00000 n 
+0000017041 00000 n 
+0000017179 00000 n 
+trailer
+<< /Size 17 /Root 16 0 R >>
+startxref
+17229
+%%EOF
