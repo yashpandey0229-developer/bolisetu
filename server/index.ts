@@ -3,11 +3,22 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { HealthResponse, NluParseRequest, TranslateRequest } from '../shared/types.js';
+import type {
+  HealthResponse,
+  NluParseRequest,
+  PlaceCategory,
+  TranslateRequest
+} from '../shared/types.js';
 import { TRANSIT_ROUTES } from './data/routes.js';
 import { tryGeminiFallback } from './nlu/geminiFallback.js';
 import { parseVoiceCommand } from './nlu/parser.js';
 import { searchIndiaPlaces } from './places/nominatim.js';
+import {
+  addAudioReview,
+  addOrRecommendPlace,
+  listCommunityPlaces,
+  upvoteHelpfulReview
+} from './reviews/store.js';
 import { SUPPORTED_TRANSLATION_LANGUAGES, translateText } from './translate/translator.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -69,6 +80,79 @@ export function createApp() {
       targetLang: body.targetLang
     });
     res.json(result);
+  });
+
+  // Enterprise Community Places, Ratings & Voice Audio Reviews API
+  app.get('/api/reviews/places', (req, res) => {
+    const city = typeof req.query.city === 'string' ? req.query.city : undefined;
+    const category = typeof req.query.category === 'string' ? req.query.category : undefined;
+    const places = listCommunityPlaces(city, category);
+    res.json({ places });
+  });
+
+  app.post('/api/reviews/places', (req, res) => {
+    const body = req.body as {
+      name?: string;
+      city?: string;
+      area?: string;
+      category?: PlaceCategory;
+      lat?: number;
+      lng?: number;
+    };
+    if (!body?.name || typeof body.lat !== 'number' || typeof body.lng !== 'number') {
+      res.status(400).json({ error: 'Place "name", numeric "lat", and numeric "lng" are required.' });
+      return;
+    }
+    const created = addOrRecommendPlace({
+      name: body.name,
+      city: body.city || 'India',
+      area: body.area || '',
+      category: body.category || 'restaurant',
+      lat: body.lat,
+      lng: body.lng
+    });
+    res.status(201).json({ place: created });
+  });
+
+  app.post('/api/reviews', (req, res) => {
+    const body = req.body as {
+      placeId?: string;
+      authorName?: string;
+      rating?: number;
+      text?: string;
+      language?: string;
+      audioDataUrl?: string;
+      durationSec?: number;
+      tags?: string[];
+    };
+    if (!body?.placeId || typeof body.rating !== 'number' || (!body.text?.trim() && !body.audioDataUrl)) {
+      res.status(400).json({ error: 'Provide placeId, rating (1-5), and either review text or audioDataUrl.' });
+      return;
+    }
+    const review = addAudioReview({
+      placeId: body.placeId,
+      authorName: body.authorName || 'Commuter',
+      rating: body.rating,
+      text: body.text || 'Recorded voice audio review',
+      language: body.language || 'en-IN',
+      audioDataUrl: body.audioDataUrl,
+      durationSec: body.durationSec,
+      tags: body.tags
+    });
+    if (!review) {
+      res.status(404).json({ error: 'Place not found.' });
+      return;
+    }
+    res.status(201).json({ review });
+  });
+
+  app.post('/api/reviews/:id/helpful', (req, res) => {
+    const updated = upvoteHelpfulReview(req.params.id);
+    if (!updated) {
+      res.status(404).json({ error: 'Review not found.' });
+      return;
+    }
+    res.json({ review: updated });
   });
 
   app.post('/api/nlu/parse', async (req, res) => {

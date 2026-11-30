@@ -58,6 +58,31 @@ test('HTTP API: /api/health, /api/routes, and /api/nlu/parse work without API ke
     assert.equal(transRes.status, 200);
     const transBody = (await transRes.json()) as { translatedText: string };
     assert.ok(transBody.translatedText.length > 0);
+
+    const revPlacesRes = await fetch(`${baseUrl}/api/reviews/places`);
+    assert.equal(revPlacesRes.status, 200);
+    const revPlacesBody = (await revPlacesRes.json()) as { places: Array<{ id: string }> };
+    assert.ok(revPlacesBody.places.length >= 5);
+
+    const newRevRes = await fetch(`${baseUrl}/api/reviews`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        placeId: revPlacesBody.places[0].id,
+        authorName: 'Test Rider',
+        rating: 5,
+        text: 'Great stop and quick chai right outside the station.',
+        tags: ['Must Visit']
+      })
+    });
+    assert.equal(newRevRes.status, 201);
+    const newRevBody = (await newRevRes.json()) as { review: { id: string; rating: number } };
+    assert.equal(newRevBody.review.rating, 5);
+
+    const voteRes = await fetch(`${baseUrl}/api/reviews/${newRevBody.review.id}/helpful`, {
+      method: 'POST'
+    });
+    assert.equal(voteRes.status, 200);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

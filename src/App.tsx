@@ -24,6 +24,7 @@ import type {
   TransitRoute,
   TransitStop
 } from '../shared/types.js';
+import { PlacesReviews } from './components/PlacesReviews.js';
 import { TransitMap } from './components/TransitMap.js';
 import { TranslatorBridge } from './components/TranslatorBridge.js';
 import {
@@ -74,7 +75,7 @@ export default function App() {
   const [alertStage, setAlertStage] = useState<AlertStage>('idle');
 
   const [language, setLanguage] = useState<SupportedLanguage>('auto');
-  const [appMode, setAppMode] = useState<'alert' | 'translate'>('alert');
+  const [appMode, setAppMode] = useState<'alert' | 'translate' | 'places'>('alert');
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
@@ -671,7 +672,7 @@ export default function App() {
           }}
         >
           <span className="mode-tab-title">Stop Alert</span>
-          <span className="mode-tab-sub">Wake me at my stop</span>
+          <span className="mode-tab-sub">Wake at stop</span>
         </button>
         <button
           type="button"
@@ -683,12 +684,31 @@ export default function App() {
           }}
         >
           <span className="mode-tab-title">Translator</span>
-          <span className="mode-tab-sub">Talk in local language</span>
+          <span className="mode-tab-sub">Local talk</span>
+        </button>
+        <button
+          type="button"
+          className={`mode-tab-btn ${appMode === 'places' ? 'active' : ''}`}
+          onClick={() => {
+            unlockMobileAudio();
+            playTapCue();
+            setAppMode('places');
+          }}
+        >
+          <span className="mode-tab-title">Places</span>
+          <span className="mode-tab-sub">Audio reviews</span>
         </button>
       </nav>
 
       {appMode === 'translate' ? (
         <TranslatorBridge />
+      ) : appMode === 'places' ? (
+        <PlacesReviews
+          onNavigateToPlace={(stop) => {
+            setAppMode('alert');
+            selectMapDestination(stop, true);
+          }}
+        />
       ) : (
         <>
       {/* Language Pills */}

@@ -112,3 +112,34 @@ export interface TranslateResponse {
   provider: 'google-gtx' | 'mymemory' | 'offline-phrasebook';
 }
 
+export type PlaceCategory = 'restaurant' | 'street_food' | 'transit_hub' | 'landmark' | 'stay';
+
+export interface AudioReview {
+  id: string;
+  placeId: string;
+  authorName: string;
+  rating: number; // 1..5
+  text: string;
+  language: string;
+  audioDataUrl?: string; // Optional recorded audio clip (WebM/MP4/WAV data URL)
+  durationSec?: number;
+  tags: string[];
+  helpfulCount: number;
+  createdAt: string;
+}
+
+export interface CommunityPlace {
+  id: string;
+  name: string;
+  city: string;
+  area: string;
+  category: PlaceCategory;
+  lat: number;
+  lng: number;
+  recommendedByCount: number;
+  avgRating: number;
+  reviewCount: number;
+  reviews: AudioReview[];
+}
+
+
