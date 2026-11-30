@@ -18,6 +18,9 @@ BoliSetu is a hands-free, voice-first mobile web app (PWA) built for public tran
 - **Two-Way Voice Translator (16 Indian & Global Languages)**:
   - Speak in your language (e.g., English or Hindi) and BoliSetu displays large high-contrast local script + pronunciation and speaks aloud in **Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati, Japanese, French, Spanish, German, Arabic, Korean, Thai, or Portuguese**—with one-tap `⇄` swap for the driver or local to reply.
   - Built-in **offline transit phrasebook** fallback guarantees essential commuter phrases work even without connectivity.
+- **City Places, Ratings & Voice Audio Reviews**:
+  - Browse and filter recommended restaurants, street food, transit hubs, landmarks, and stays across cities (`Mumbai`, `Bengaluru`, `Pune`, `Lucknow`, `New Delhi`, plus any city you recommend via OpenStreetMap).
+  - Record real voice audio reviews (`MediaRecorder`), dictate reviews (`Speak Text`), add 1–5 star ratings & accessibility tags, vote helpful, listen to hands-free audio digests, and tap **Alert Here** to navigate straight to any recommended spot.
 - **Mobile Resilience & Edge-Case Protection**:
   - **Mobile Browser Mic & TTS Fixes**: Synchronous mobile audio unlocking, non-blocking `SpeechRecognition` (avoids Android hardware mic contention), and regional voice-pack fallbacks.
   - **GPS Tunnel / Metal-Bus Attenuation**: Seamless fallback indicator to cached cell-tower IDs & route stop-timing dead-reckoning.
@@ -49,14 +52,16 @@ npm test         # Unit & HTTP API test suite
 
 ## Project Structure
 
-- `server/index.ts` — Express API (`/api/health`, `/api/routes`, `/api/places/search`, `/api/nlu/parse`, `/api/translate`, `/api/translate/languages`)
+- `server/index.ts` — Express API (`/api/health`, `/api/routes`, `/api/places/search`, `/api/nlu/parse`, `/api/translate`, `/api/translate/languages`, `/api/reviews/places`, `/api/reviews`)
+- `server/reviews/store.ts` — Multi-city places, star ratings, recommendations & audio reviews store
 - `server/nlu/parser.ts` — Hinglish/Hindi/Marathi/Indian-English phonetic NLU & disambiguation engine
 - `server/places/nominatim.ts` — OpenStreetMap Nominatim India-wide stop & place geocoder
 - `server/translate/translator.ts` — Multi-language translation service with offline transit phrasebook fallback
 - `server/data/routes.ts` — Curated Indian public transit routes with GPS & cell-tower anchors
-- `src/App.tsx` — Modern high-contrast UI, voice alert state machine, and collapsible Simulator Lab
+- `src/App.tsx` — Charcoal-and-yellow voice-first UI, alert state machine, and collapsible Simulator Lab
 - `src/components/TransitMap.tsx` — Interactive Leaflet OpenStreetMap with live GPS & destination geofence
 - `src/components/TranslatorBridge.tsx` — Two-way 16-language Voice Translator & travel phraseboard
+- `src/components/PlacesReviews.tsx` — City discovery, audio review recorder (`MediaRecorder`), star ratings & TTS digest
 - `src/utils/audioEngine.ts` — Mobile-safe Web Audio chimes, TTS unlock/fallback, and haptics
 - `src/utils/speechRecognizer.ts` — Web Speech API wrapper with Indian & global locale support
 - `docs/BoliSetu_Pitch_Deck.pdf` — Hackathon Pitch Deck (text-searchable PDF)

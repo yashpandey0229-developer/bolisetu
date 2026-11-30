@@ -20,9 +20,12 @@
 - **Edge Cases:** Tap **Simulate GPS Drop** (switches to **Cell-Tower Cache**) and **Bus Noise Burst** (shows DSP noise isolation).
 - **Arrival:** Tap **Next Stop** until reaching **Dadar Central** → full-screen red/amber wake-up overlay flashes, continuous chime plays, and BoliSetu speaks: *"Wake up! Next stop is Dadar Central. Prepare to alight."* Tap **I'm Awake — Stop Alert** (or say *"Band karo"*).
 
-### 1:45 – 2:35 | Bonus Feature: Two-Way Voice Translator (16 Languages)
-- **Action:** Tap the **Voice Translator** tab at the top. Pick **English → Tamil** (or **Japanese / French**).
-- **Action:** Tap **Speak & Translate** (or tap *"Does this go to the station?"*). BoliSetu shows large local script and speaks it aloud so the conductor/driver understands immediately. Tap the **⇄ Swap** button to show how the local person can reply in their language.
+### 1:45 – 2:20 | Feature 2: Two-Way Voice Translator (16 Languages)
+- **Action:** Tap **Translator** at the top. Pick **English → Tamil** (or **Japanese / French**).
+- **Action:** Tap **Speak** (or tap *"Does this go to the station?"*). BoliSetu shows large local script and speaks it aloud so the conductor/driver understands immediately. Tap **⇄** to show how a local can reply in their language.
 
-### 2:35 – 2:50 | Closing
-- **Narration:** *"BoliSetu runs live at bolisetu.vercel.app and starts locally in one command via Docker with zero required API keys—making public transit accessible and stress-free everywhere."*
+### 2:20 – 2:45 | Feature 3: City Places & Voice Audio Reviews
+- **Action:** Tap **Places** at the top. Filter by city (e.g. Mumbai / Lucknow), tap **Listen** for a hands-free audio digest, tap **Add Review** to show 1–5 star ratings + **Record Audio** / **Speak Text**, and tap **Alert Here** on a restaurant to jump straight to Stop Alert with it pinned on the live map!
+
+### 2:45 – 2:55 | Closing
+- **Narration:** *"BoliSetu runs live at bolisetu.vercel.app and starts locally in one command via Docker with zero required API keys—making public transit and city discovery accessible everywhere."*
